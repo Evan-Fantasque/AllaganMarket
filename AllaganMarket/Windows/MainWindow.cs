@@ -207,19 +207,19 @@ public class MainWindow : ExtendedWindow
     {
         if (ImGui.BeginMenuBar())
         {
-            if (ImGui.BeginMenu("File"))
+            if (ImGui.BeginMenu("文件"))
             {
-                if (ImGui.MenuItem("Configuration"))
+                if (ImGui.MenuItem("设置"))
                 {
                     this.MediatorService.Publish(new OpenWindowMessage(typeof(ConfigWindow)));
                 }
 
-                if (ImGui.MenuItem("Report a Issue"))
+                if (ImGui.MenuItem("反馈问题"))
                 {
                     "https://github.com/Critical-Impact/AllaganMarket".OpenBrowser();
                 }
 
-                if (ImGui.MenuItem("Enable Verbose Logging", "", this.pluginLog.MinimumLogLevel == LogEventLevel.Verbose))
+                if (ImGui.MenuItem("启用详细日志", "", this.pluginLog.MinimumLogLevel == LogEventLevel.Verbose))
                 {
                     if (this.pluginLog.MinimumLogLevel == LogEventLevel.Verbose)
                     {
@@ -237,7 +237,7 @@ public class MainWindow : ExtendedWindow
                     "https://ko-fi.com/critical_impact".OpenBrowser();
                 }
 
-                if (ImGui.MenuItem("Close"))
+                if (ImGui.MenuItem("关闭"))
                 {
                     this.IsOpen = false;
                 }
@@ -245,9 +245,9 @@ public class MainWindow : ExtendedWindow
                 ImGui.EndMenu();
             }
 
-            if (ImGui.BeginMenu("Edit"))
+            if (ImGui.BeginMenu("编辑"))
             {
-                if (ImGui.MenuItem("Mark all visible sale items as updated"))
+                if (ImGui.MenuItem("将当前显示的在售物品标为已更新"))
                 {
                     var saleItems = this.saleItemTable.GetFilteredItems(this.saleItemSearchConfiguration);
                     foreach (var saleItem in saleItems)
@@ -259,15 +259,15 @@ public class MainWindow : ExtendedWindow
                 ImGui.EndMenu();
             }
 
-            if (ImGui.BeginMenu("View"))
+            if (ImGui.BeginMenu("视图"))
             {
                 var currentViewMode = this.viewModeSetting.CurrentValue(this.Configuration);
-                if (ImGui.MenuItem("Grid" + (currentViewMode == ViewMode.Grid ? " (Active)" : string.Empty)))
+                if (ImGui.MenuItem("网格" + (currentViewMode == ViewMode.Grid ? "（当前）" : string.Empty)))
                 {
                     this.viewModeSetting.UpdateFilterConfiguration(this.Configuration, ViewMode.Grid);
                 }
 
-                if (ImGui.MenuItem("List" + (currentViewMode == ViewMode.List ? " (Active)" : string.Empty)))
+                if (ImGui.MenuItem("列表" + (currentViewMode == ViewMode.List ? "（当前）" : string.Empty)))
                 {
                     this.viewModeSetting.UpdateFilterConfiguration(this.Configuration, ViewMode.List);
                 }
@@ -275,12 +275,12 @@ public class MainWindow : ExtendedWindow
                 ImGui.EndMenu();
             }
 
-            if (ImGui.BeginMenu("Export"))
+            if (ImGui.BeginMenu("导出"))
             {
-                if (ImGui.MenuItem("Export Current Sales"))
+                if (ImGui.MenuItem("导出在售物品"))
                 {
                     this.fileDialogManager.SaveFileDialog(
-                        "Select a save location",
+                        "选择保存位置",
                         "*.csv",
                         "Current Sales.csv",
                         ".csv",
@@ -298,10 +298,10 @@ public class MainWindow : ExtendedWindow
                         });
                 }
 
-                if (ImGui.MenuItem("Export Current Sales (Filtered)"))
+                if (ImGui.MenuItem("导出筛选后的在售物品"))
                 {
                     this.fileDialogManager.SaveFileDialog(
-                        "Select a save location",
+                        "选择保存位置",
                         "*.csv",
                         "Current Sales(Filtered).csv",
                         ".csv",
@@ -321,10 +321,10 @@ public class MainWindow : ExtendedWindow
 
                 ImGui.Separator();
 
-                if (ImGui.MenuItem("Export History (CSV)"))
+                if (ImGui.MenuItem("导出销售记录（CSV）"))
                 {
                     this.fileDialogManager.SaveFileDialog(
-                        "Select a save location",
+                        "选择保存位置",
                         "*.csv",
                         "Sales History.csv",
                         ".csv",
@@ -342,10 +342,10 @@ public class MainWindow : ExtendedWindow
                         });
                 }
 
-                if (ImGui.MenuItem("Export History (Filtered)"))
+                if (ImGui.MenuItem("导出筛选后的销售记录"))
                 {
                     this.fileDialogManager.SaveFileDialog(
-                        "Select a save location",
+                        "选择保存位置",
                         "*.csv",
                         "Sales History(Filtered).csv",
                         ".csv",
@@ -365,10 +365,10 @@ public class MainWindow : ExtendedWindow
 
                 ImGui.Separator();
 
-                if (ImGui.MenuItem("Export Sales Summary (CSV)"))
+                if (ImGui.MenuItem("导出销售统计（CSV）"))
                 {
                     this.fileDialogManager.SaveFileDialog(
-                        "Select a save location",
+                        "选择保存位置",
                         "*.csv",
                         "Sales Summary.csv",
                         ".csv",
@@ -386,10 +386,10 @@ public class MainWindow : ExtendedWindow
                         });
                 }
 
-                if (ImGui.MenuItem("Export Sales Summary (Filtered)"))
+                if (ImGui.MenuItem("导出筛选后的销售统计"))
                 {
                     this.fileDialogManager.SaveFileDialog(
-                        "Select a save location",
+                        "选择保存位置",
                         "*.csv",
                         "Sales Summary(Filtered).csv",
                         ".csv",
@@ -440,12 +440,12 @@ public class MainWindow : ExtendedWindow
             using (ImRaii.Tooltip())
             {
                 ImGui.Text(fieldText);
-                ImGui.Text("When searching the following operators can be used to compare: ");
+                ImGui.Text("可使用以下运算符搜索");
                 ImGui.Separator();
-                ImGui.Text("=, for exact comparisons");
-                ImGui.Text("!, for inequality comparisons");
-                ImGui.Text("||, search multiple expressions using OR");
-                ImGui.Text("&&, search multiple expressions using AND");
+                ImGui.Text("= 精确匹配");
+                ImGui.Text("! 排除匹配");
+                ImGui.Text("|| 满足任一条件");
+                ImGui.Text("&& 满足所有条件");
             }
         }
     }
@@ -458,13 +458,13 @@ public class MainWindow : ExtendedWindow
             using (ImRaii.Tooltip())
             {
                 ImGui.Text(fieldText);
-                ImGui.Text("When searching the following operators can be used to compare: ");
+                ImGui.Text("可使用以下运算符搜索");
                 ImGui.Separator();
-                ImGui.Text(">, >=, <, <=, =, for numeric comparisons");
-                ImGui.Text("=, for exact comparisons");
-                ImGui.Text("!, for inequality comparisons");
-                ImGui.Text("||, search multiple expressions using OR");
-                ImGui.Text("&&, search multiple expressions using AND");
+                ImGui.Text("数值比较可用 >、>=、<、<=、=");
+                ImGui.Text("= 精确匹配");
+                ImGui.Text("! 排除匹配");
+                ImGui.Text("|| 满足任一条件");
+                ImGui.Text("&& 满足所有条件");
             }
         }
     }
@@ -477,14 +477,14 @@ public class MainWindow : ExtendedWindow
             using (ImRaii.Tooltip())
             {
                 ImGui.Text(fieldText);
-                ImGui.Text("When searching the following operators can be used to compare: ");
+                ImGui.Text("可使用以下运算符搜索");
                 ImGui.Separator();
-                ImGui.Text("2 hours ago, finds all entries 2 hours and greater");
-                ImGui.Text(">, >=, <, <=, =, for date comparisons");
-                ImGui.Text("=, for exact comparisons");
-                ImGui.Text("!, for inequality comparisons");
-                ImGui.Text("||, search multiple expressions using OR");
-                ImGui.Text("&&, search multiple expressions using AND");
+                ImGui.Text("2 hours ago 可查找至少两小时前的记录");
+                ImGui.Text("日期比较可用 >、>=、<、<=、=");
+                ImGui.Text("= 精确匹配");
+                ImGui.Text("! 排除匹配");
+                ImGui.Text("|| 满足任一条件");
+                ImGui.Text("&& 满足所有条件");
             }
         }
     }
@@ -534,9 +534,9 @@ public class MainWindow : ExtendedWindow
 
         ImGui.Text(character.Name);
         ImGui.Separator();
-        if (ImGui.Selectable("Delete Character"))
+        if (ImGui.Selectable("删除角色"))
         {
-            return "Delete Character?##dc_" + character.CharacterId;
+            return "删除角色？##dc_" + character.CharacterId;
         }
 
         return null;
@@ -546,7 +546,7 @@ public class MainWindow : ExtendedWindow
     {
         var open = true;
         using var popupModal = ImRaii.PopupModal(
-            "Delete Character?##dc_" + character.CharacterId,
+            "删除角色？##dc_" + character.CharacterId,
             ref open,
             ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove);
         if (!popupModal)
@@ -555,8 +555,8 @@ public class MainWindow : ExtendedWindow
         }
 
         ImGui.TextUnformatted(
-            "Are you sure you want to delete this character? Any retainers owned by this retainer will also be removed.");
-        if (ImGui.Button("Confirm"))
+            "确定要删除此角色吗？该角色名下的所有雇员记录也会一并移除。");
+        if (ImGui.Button("确认"))
         {
             this.CharacterMonitorService.RemoveCharacter(character.CharacterId);
             if (character.CharacterId == this.saleFilter.CharacterId)
@@ -568,7 +568,7 @@ public class MainWindow : ExtendedWindow
         }
 
         ImGui.SameLine();
-        if (ImGui.Button("Cancel"))
+        if (ImGui.Button("取消"))
         {
             ImGui.CloseCurrentPopup();
         }
@@ -585,13 +585,13 @@ public class MainWindow : ExtendedWindow
                 {
                     if (this.CharacterMonitorService.Characters.Count == 0)
                     {
-                        ImGui.TextWrapped("No characters found. Please login.");
+                        ImGui.TextWrapped("未找到角色，请先登录游戏。");
                     }
 
                     var worlds = this.CharacterMonitorService.GetWorldIds(CharacterType.Character);
                     if (worlds.Count == 0)
                     {
-                        ImGui.TextWrapped("No worlds found. Please login.");
+                        ImGui.TextWrapped("未找到服务器，请先登录游戏。");
                     }
 
                     foreach (var worldId in worlds)
@@ -609,8 +609,8 @@ public class MainWindow : ExtendedWindow
                         {
                             using (ImRaii.Tooltip())
                             {
-                                ImGui.Text("Left Click: Select/Unselect");
-                                ImGui.Text("Arrow: Collapse/Uncollapse");
+                                ImGui.Text("左键选择或取消选择");
+                                ImGui.Text("单击箭头展开或折叠");
                             }
                         }
 
@@ -648,8 +648,8 @@ public class MainWindow : ExtendedWindow
                                 {
                                     using (ImRaii.Tooltip())
                                     {
-                                        ImGui.Text("Left Click: Select/Unselect");
-                                        ImGui.Text("Right Click: Menu");
+                                        ImGui.Text("左键选择或取消选择");
+                                        ImGui.Text("右键打开菜单");
                                     }
 
                                     if (ImGui.IsMouseClicked(ImGuiMouseButton.Right))
@@ -712,10 +712,10 @@ public class MainWindow : ExtendedWindow
                                                 ImGui.Text(retainer.Name);
                                                 ImGui.Separator();
                                                 ImGui.Text(
-                                                    $"Class: {this.classJobSheet.GetRowOrDefault(retainer.ClassJobId)?.Abbreviation.ExtractText() ?? "Unknown Class"}");
-                                                ImGui.Text($"Level: {retainer.Level}");
-                                                ImGui.Text("Left Click: Select/Unselect");
-                                                ImGui.Text("Right Click: Menu");
+                                                    $"职业：{this.classJobSheet.GetRowOrDefault(retainer.ClassJobId)?.Abbreviation.ExtractText() ?? "未知职业"}");
+                                                ImGui.Text($"等级：{retainer.Level}");
+                                                ImGui.Text("左键选择或取消选择");
+                                                ImGui.Text("右键打开菜单");
                                             }
 
                                             if (ImGui.IsMouseClicked(ImGuiMouseButton.Right))
@@ -765,34 +765,34 @@ public class MainWindow : ExtendedWindow
                     using var tabBar = ImRaii.TabBar("mainTabs");
                     if (tabBar)
                     {
-                        using (var currentSales = ImRaii.TabItem("Currently Selling"))
+                        using (var currentSales = ImRaii.TabItem("在售物品"))
                         {
                             if (currentSales)
                             {
-                                ImGuiService.HoverTooltip("These are the items you currently have for sale.");
+                                ImGuiService.HoverTooltip("查看当前正在出售的物品。");
                                 this.SelectedTab = MainWindowTab.CurrentlySelling;
                                 this.DrawButtonBar();
                                 this.DrawCurrentlySelling();
                             }
                         }
 
-                        using (var recentSales = ImRaii.TabItem("Sale History"))
+                        using (var recentSales = ImRaii.TabItem("销售记录"))
                         {
                             if (recentSales)
                             {
-                                ImGuiService.HoverTooltip("These are the items that you have sold.");
+                                ImGuiService.HoverTooltip("查看已售出的物品。");
                                 this.SelectedTab = MainWindowTab.SalesHistory;
                                 this.DrawButtonBar();
                                 this.DrawSalesHistory();
                             }
                         }
 
-                        using (var recentSales = ImRaii.TabItem("Sale Summary"))
+                        using (var recentSales = ImRaii.TabItem("销售统计"))
                         {
                             if (recentSales)
                             {
                                 ImGuiService.HoverTooltip(
-                                    "Provides a groupable list of items you have sold over a given period.");
+                                    "按时间段和分组查看销售统计。");
                                 this.SelectedTab = MainWindowTab.SalesSummary;
                                 this.DrawButtonBar();
                                 this.DrawSalesSummary();
@@ -818,13 +818,13 @@ public class MainWindow : ExtendedWindow
                 {
                     ImGui.AlignTextToFramePadding();
                     ImGui.Text(
-                        $"{this.saleFilter.GetSaleItems().Count} items for sale on {this.GetSelectedName()} worth {this.saleFilter.AggregateSalesTotalGil.ToString("C", this.gilNumberFormat)}");
+                        $"{this.GetSelectedName()} 在售 {this.saleFilter.GetSaleItems().Count} 件，总价 {this.saleFilter.AggregateSalesTotalGil.ToString("C", this.gilNumberFormat)}");
                 }
                 else if (this.SelectedTab == MainWindowTab.SalesHistory)
                 {
                     ImGui.AlignTextToFramePadding();
                     ImGui.Text(
-                        $"{this.saleFilter.GetSoldItems().Count} items sold on {this.GetSelectedName()} worth {this.saleFilter.AggregateSoldTotalGil.ToString("C", this.gilNumberFormat)}");
+                        $"{this.GetSelectedName()} 已售 {this.saleFilter.GetSoldItems().Count} 件，总价 {this.saleFilter.AggregateSoldTotalGil.ToString("C", this.gilNumberFormat)}");
                 }
 
                 var selectedGil = this.GetSelectedGil();
@@ -832,7 +832,7 @@ public class MainWindow : ExtendedWindow
                 {
                     ImGui.SameLine();
                     ImGui.Text(
-                        $"{this.GetSelectedName()} has {selectedGil.Value.ToString("C", this.gilNumberFormat)} stored.");
+                        $"{this.GetSelectedName()} 持有 {selectedGil.Value.ToString("C", this.gilNumberFormat)}");
                 }
             }
         }
@@ -875,7 +875,7 @@ public class MainWindow : ExtendedWindow
                         this.font,
                         FontAwesomeIcon.Times,
                         ref cursorPosX,
-                        "Clear search"))
+                        "清空搜索"))
                 {
                     this.saleFilter.Clear();
                 }
@@ -933,7 +933,7 @@ public class MainWindow : ExtendedWindow
             var total = 0;
             if (retainerItems.Count == 0)
             {
-                ImGui.Text("No sales tracked yet, please visit a retainer to perform an initial scan on their sales.");
+                ImGui.Text("暂无销售记录。请先召唤雇员，读取在售物品。");
             }
 
             for (var index = 0; index < retainerItems.Count; index++)
@@ -983,8 +983,8 @@ public class MainWindow : ExtendedWindow
                         ImGui.Text(item.Name.ExtractText());
                         ImGui.PushTextWrapPos();
                         ImGui.Text(
-                            $"{saleItem.Quantity} at {saleItem.UnitPrice.ToString("C", this.gilNumberFormat)} ({saleItem.TotalIncTax.ToString("C", this.gilNumberFormat)})");
-                        ImGui.Text($"Sold on {saleItem.SoldAt.ToString(CultureInfo.CurrentCulture)}");
+                            $"{saleItem.Quantity} × {saleItem.UnitPrice.ToString("C", this.gilNumberFormat)} ({saleItem.TotalIncTax.ToString("C", this.gilNumberFormat)})");
+                        ImGui.Text($"售出于 {saleItem.SoldAt.ToString(CultureInfo.CurrentCulture)}");
                         ImGui.PopTextWrapPos();
                     }
                 }
@@ -1032,7 +1032,7 @@ public class MainWindow : ExtendedWindow
                     // Empty slot
                     if (saleItem.ItemId == 0)
                     {
-                        ImGui.Text("Empty Slot");
+                        ImGui.Text("空栏位");
                         return;
                     }
 
@@ -1040,7 +1040,7 @@ public class MainWindow : ExtendedWindow
                     var character = this.CharacterMonitorService.GetCharacterById(saleItem.RetainerId);
                     if (character == null)
                     {
-                        ImGui.Text("Unknown Character");
+                        ImGui.Text("未知角色");
                         return;
                     }
 
@@ -1089,15 +1089,15 @@ public class MainWindow : ExtendedWindow
                                     new Vector2(16, 16));
                                 undercutHovered = ImGui.IsItemHovered();
                                 ImGuiService.HoverTooltip(
-                                    $"You have been undercut on this item by {SeIconChar.Gil.ToIconString()} {undercutBy}");
+                                    $"该物品被压价 {SeIconChar.Gil.ToIconString()} {undercutBy}");
                                 ImGui.SetCursorPos(startPosition);
                             }
 
                             ImGui.Text(item.Name.ExtractText());
                             ImGui.PushTextWrapPos();
                             ImGui.Text(
-                                $"{saleItem.Quantity} at {saleItem.UnitPrice.ToString("C", this.gilNumberFormat)} ({saleItem.Total.ToString("C", this.gilNumberFormat)})");
-                            ImGui.Text($"Listed: {listedAtHumanized}");
+                                $"{saleItem.Quantity} × {saleItem.UnitPrice.ToString("C", this.gilNumberFormat)} ({saleItem.Total.ToString("C", this.gilNumberFormat)})");
+                            ImGui.Text($"上架：{listedAtHumanized}");
 
                             using (ImRaii.PushColor(
                                        ImGuiCol.Text,
@@ -1106,7 +1106,7 @@ public class MainWindow : ExtendedWindow
                                            saleItem,
                                            this.itemUpdatePeriodSetting.CurrentValue(this.Configuration))))
                             {
-                                ImGui.Text($"Updated: {lastUpdatedHumanized}");
+                                ImGui.Text($"更新：{lastUpdatedHumanized}");
                             }
 
                             ImGui.PopTextWrapPos();
@@ -1118,27 +1118,27 @@ public class MainWindow : ExtendedWindow
                         using (ImRaii.Tooltip())
                         {
                             ImGui.Text($"{item.Name.ExtractText()}");
-                            ImGui.Text($"{character?.Name ?? "Unknown"}");
+                            ImGui.Text($"{character?.Name ?? "未知"}");
                             ImGui.Text($"{retainerWorld.Name.ExtractText()}");
                             ImGui.Text(
-                                $"{saleItem.Quantity} at {saleItem.UnitPrice.ToString("C", this.gilNumberFormat)} ({saleItem.Total.ToString("C", this.gilNumberFormat)})");
-                            ImGui.Text($"Listed: {listedAtHumanized}");
-                            ImGui.Text($"Updated: {lastUpdatedHumanized}");
+                                $"{saleItem.Quantity} × {saleItem.UnitPrice.ToString("C", this.gilNumberFormat)} ({saleItem.Total.ToString("C", this.gilNumberFormat)})");
+                            ImGui.Text($"上架：{listedAtHumanized}");
+                            ImGui.Text($"更新：{lastUpdatedHumanized}");
                             var marketPriceNq = this.undercutService.GetMarketPriceCache(retainerWorld.RowId, saleItem.ItemId, false);
                             var marketPriceHq = this.undercutService.GetMarketPriceCache(retainerWorld.RowId, saleItem.ItemId, true);
                             if (marketPriceNq != null || marketPriceHq != null)
                             {
                                 ImGui.Separator();
-                                ImGui.Text("Latest Data:");
-                                ImGui.Text($"Source: {marketPriceNq?.GetFormattedType() ?? marketPriceHq?.GetFormattedType()}");
+                                ImGui.Text("最新行情");
+                                ImGui.Text($"来源：{marketPriceNq?.GetFormattedType() ?? marketPriceHq?.GetFormattedType()}");
                                 if (marketPriceNq != null)
                                 {
-                                    ImGui.Text($"Unit Price NQ: {marketPriceNq?.UnitCost}");
+                                    ImGui.Text($"普通品质单价：{marketPriceNq?.UnitCost}");
                                 }
 
                                 if (marketPriceHq != null)
                                 {
-                                    ImGui.Text($"Unit Price HQ: {marketPriceHq?.UnitCost}");
+                                    ImGui.Text($"高品质单价：{marketPriceHq?.UnitCost}");
                                 }
                             }
                         }
@@ -1187,7 +1187,7 @@ public class MainWindow : ExtendedWindow
                     break;
             }
 
-            var searchWidth = ImGui.CalcTextSize("Search").X + ImGui.GetStyle().ItemSpacing.X;
+            var searchWidth = ImGui.CalcTextSize("搜索").X + ImGui.GetStyle().ItemSpacing.X;
             ImGui.SetNextItemWidth(searchWidth);
             ImGui.LabelText(string.Empty, "Search:");
             ImGui.SameLine();
@@ -1215,7 +1215,7 @@ public class MainWindow : ExtendedWindow
                     this.font,
                     FontAwesomeIcon.Times,
                     ref cursorPosX,
-                    "Clear search"))
+                    "清空搜索"))
             {
                 this.saleFilter.Clear();
             }
@@ -1224,7 +1224,7 @@ public class MainWindow : ExtendedWindow
             {
                 ImGui.SameLine();
                 var showEmptySlots = this.saleFilter.ShowEmpty ?? false;
-                if (ImGui.Checkbox("Show empty slots:", ref showEmptySlots))
+                if (ImGui.Checkbox("显示空栏位", ref showEmptySlots))
                 {
                     this.saleFilter.ShowEmpty = showEmptySlots;
                 }
@@ -1274,12 +1274,12 @@ public class MainWindow : ExtendedWindow
                 {
                     if (popup)
                     {
-                        if (ImGui.Selectable("Date Range", this.summaryDateMode == SummaryDateMode.Range))
+                        if (ImGui.Selectable("日期范围", this.summaryDateMode == SummaryDateMode.Range))
                         {
                             this.summaryDateMode = SummaryDateMode.Range;
                         }
 
-                        if (ImGui.Selectable("Since Today", this.summaryDateMode == SummaryDateMode.TimeSpan))
+                        if (ImGui.Selectable("从今天起", this.summaryDateMode == SummaryDateMode.TimeSpan))
                         {
                             this.summaryDateMode = SummaryDateMode.TimeSpan;
                         }
@@ -1294,7 +1294,7 @@ public class MainWindow : ExtendedWindow
                     this.font,
                     FontAwesomeIcon.Search,
                     ref cursorPosX,
-                    "Toggle search bar",
+                    "显示或隐藏搜索栏",
                     true))
             {
                 this.filterMenuOpen = !this.filterMenuOpen;
@@ -1333,22 +1333,22 @@ public class MainWindow : ExtendedWindow
     {
         if (this.saleFilter.CharacterId == null && this.saleFilter.WorldId == null)
         {
-            return "All Retainers/Worlds";
+            return "所有雇员及服务器";
         }
 
         if (this.saleFilter.CharacterId != null)
         {
             return this.CharacterMonitorService.GetCharacterById(this.saleFilter.CharacterId.Value)?.Name ??
-                   "Unknown Character/Retainer";
+                   "未知角色或雇员";
         }
 
         if (this.saleFilter.WorldId != null)
         {
             return this.worldSheet.GetRowOrDefault((uint)this.saleFilter.WorldId)?.Name.ExtractText() ??
-                   "Unknown World";
+                   "未知服务器";
         }
 
-        return "Unknown";
+        return "未知";
     }
 
     private uint? GetSelectedGil()

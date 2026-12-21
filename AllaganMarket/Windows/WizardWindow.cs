@@ -20,7 +20,7 @@ public class WizardWindow : ExtendedWindow, IDisposable
         WizardWidget<Configuration> wizardWidget,
         MediatorService mediatorService,
         ImGuiService imGuiService)
-        : base(mediatorService, imGuiService, "Allagan Market - Wizard")
+        : base(mediatorService, imGuiService, "Allagan Market 设置向导")
     {
         this.wizardWidget = wizardWidget;
         this.wizardWidget.OnClosed += this.WizardWidgetOnOnClosed;

@@ -59,7 +59,7 @@ public class RetainerSellListOverlayWindow : OverlayWindow
         IRetainerMarketService retainerMarketService,
         UndercutService undercutService,
         HighlightingRetainerSellListSetting retainerSellListSetting)
-        : base(addonLifecycle, gameGui, logger, mediator, imGuiService, "Retainer Sell List Overlay")
+        : base(addonLifecycle, gameGui, logger, mediator, imGuiService, "出售列表悬浮窗")
     {
         this.characterMonitorService = characterMonitorService;
         this.saleTrackerService = saleTrackerService;
@@ -136,7 +136,7 @@ public class RetainerSellListOverlayWindow : OverlayWindow
                 this.font,
                 FontAwesomeIcon.Bars,
                 ref currentCursorPosX,
-                "Open the Allagan Market main window.",
+                "打开 Allagan Market 主窗口。",
                 true))
         {
             this.MediatorService.Publish(new ToggleWindowMessage(typeof(MainWindow)));
@@ -148,7 +148,7 @@ public class RetainerSellListOverlayWindow : OverlayWindow
                 this.font,
                 FontAwesomeIcon.Cog,
                 ref currentCursorPosX,
-                "Open the Allagan Market configuration window.",
+                "打开 Allagan Market 设置。",
                 true))
         {
             this.MediatorService.Publish(new ToggleWindowMessage(typeof(ConfigWindow)));
@@ -160,7 +160,7 @@ public class RetainerSellListOverlayWindow : OverlayWindow
                 this.font,
                 FontAwesomeIcon.Eye,
                 ref currentCursorPosX,
-                "Show/hide items that need to be updated.",
+                "切换需要更新的物品的显示方式。",
                 true,
                 this.showAllItems ? null : ImGuiColors.ParsedGrey))
         {
@@ -174,7 +174,7 @@ public class RetainerSellListOverlayWindow : OverlayWindow
                 this.font,
                 FontAwesomeIcon.Lightbulb,
                 ref currentCursorPosX,
-                "Toggle highlighting on the retainer list.",
+                "切换雇员列表高亮。",
                 true,
                 retainerHighlighting ? null : ImGuiColors.ParsedGrey))
         {
@@ -203,22 +203,22 @@ public class RetainerSellListOverlayWindow : OverlayWindow
 
             using (ImRaii.Table("ItemList", 5, ImGuiTableFlags.SizingFixedFit))
             {
-                ImGui.TableSetupColumn("Name", ImGuiTableColumnFlags.WidthStretch, 140 * ImGui.GetIO().FontGlobalScale);
-                ImGui.TableSetupColumn("Slot", ImGuiTableColumnFlags.WidthFixed, 40 * ImGui.GetIO().FontGlobalScale);
-                ImGui.TableSetupColumn("Rec. Price", ImGuiTableColumnFlags.WidthFixed, 80 * ImGui.GetIO().FontGlobalScale);
-                ImGui.TableSetupColumn("Undercut", ImGuiTableColumnFlags.WidthFixed, 70 * ImGui.GetIO().FontGlobalScale);
-                ImGui.TableSetupColumn("Stale Pricing?", ImGuiTableColumnFlags.WidthFixed, 110 * ImGui.GetIO().FontGlobalScale);
+                ImGui.TableSetupColumn("名称", ImGuiTableColumnFlags.WidthStretch, 140 * ImGui.GetIO().FontGlobalScale);
+                ImGui.TableSetupColumn("栏位", ImGuiTableColumnFlags.WidthFixed, 40 * ImGui.GetIO().FontGlobalScale);
+                ImGui.TableSetupColumn("建议价", ImGuiTableColumnFlags.WidthFixed, 80 * ImGui.GetIO().FontGlobalScale);
+                ImGui.TableSetupColumn("压价", ImGuiTableColumnFlags.WidthFixed, 70 * ImGui.GetIO().FontGlobalScale);
+                ImGui.TableSetupColumn("需核价", ImGuiTableColumnFlags.WidthFixed, 110 * ImGui.GetIO().FontGlobalScale);
                 ImGui.TableNextRow(ImGuiTableRowFlags.Headers);
                 ImGui.TableNextColumn();
-                ImGui.Text("Name");
+                ImGui.Text("名称");
                 ImGui.TableNextColumn();
-                ImGui.Text("Slot");
+                ImGui.Text("栏位");
                 ImGui.TableNextColumn();
-                ImGui.Text("Rec. Price");
+                ImGui.Text("建议价");
                 ImGui.TableNextColumn();
-                ImGui.Text("Undercut?");
+                ImGui.Text("被压价");
                 ImGui.TableNextColumn();
-                ImGui.Text("Stale Pricing?");
+                ImGui.Text("需核价");
                 if (saleItems != null)
                 {
                     for (var index = 0; index < saleItems.Count; index++)
@@ -232,7 +232,7 @@ public class RetainerSellListOverlayWindow : OverlayWindow
                         }
 
                         var recommendedUnitPrice = this.undercutService.GetRecommendedUnitPrice(saleItem);
-                        var recommendedPrice = recommendedUnitPrice == null ? "No Data" : recommendedUnitPrice.Value.Amount.ToString();
+                        var recommendedPrice = recommendedUnitPrice == null ? "暂无数据" : recommendedUnitPrice.Value.Amount.ToString();
 
                         itemsToCheck = true;
                         ImGui.TableNextRow();
@@ -245,8 +245,8 @@ public class RetainerSellListOverlayWindow : OverlayWindow
                         ImGui.TableNextColumn();
                         ImGui.Text(
                             saleItem.IsEmpty()
-                                ? "Empty"
-                                : this.itemSheet.GetRowOrDefault(saleItem.ItemId)?.Name.ExtractText() ?? "Unknown Item");
+                                ? "空"
+                                : this.itemSheet.GetRowOrDefault(saleItem.ItemId)?.Name.ExtractText() ?? "未知物品");
                         green.Pop();
                         yellow.Pop();
                         red.Pop();
@@ -260,24 +260,24 @@ public class RetainerSellListOverlayWindow : OverlayWindow
                         ImGui.Text(recommendedPrice.ToString());
 
                         ImGui.TableNextColumn();
-                        ImGui.Text(saleItem.IsEmpty() ? "N/A" : isUnderCut ? "Yes" : "No");
+                        ImGui.Text(saleItem.IsEmpty() ? "—" : isUnderCut ? "是" : "否");
 
                         ImGui.TableNextColumn();
-                        var needsUpdateText = needsUpdate ? "Yes" : "No";
+                        var needsUpdateText = needsUpdate ? "是" : "否";
 
-                        ImGui.Text(saleItem.IsEmpty() ? "N/A" : needsUpdateText);
+                        ImGui.Text(saleItem.IsEmpty() ? "—" : needsUpdateText);
                     }
                 }
             }
 
             if (!itemsToCheck)
             {
-                ImGui.Text("No items left to update.");
+                ImGui.Text("所有物品均已更新。");
             }
         }
         else
         {
-            ImGui.Text("Please login.");
+            ImGui.Text("请先登录游戏。");
         }
     }
 }

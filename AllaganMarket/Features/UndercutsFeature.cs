@@ -14,7 +14,7 @@ public class UndercutsFeature(IEnumerable<IFormField<Configuration>> settings) :
     ],
     settings)
 {
-    public override string Name { get; } = "Undercuts";
+    public override string Name { get; } = "压价提醒";
 
-    public override string Description { get; } = "How should undercuts be handled?";
+    public override string Description { get; } = "选择如何判断和提醒压价。";
 }

@@ -8,12 +8,12 @@ public static class SaleSummaryGroupExtensions
     {
         return saleSummaryGroup switch
         {
-            SaleSummaryGroup.None => "None",
-            SaleSummaryGroup.Item => "Item",
-            SaleSummaryGroup.World => "World",
-            SaleSummaryGroup.IsHq => "Is HQ",
-            SaleSummaryGroup.Owner => "Owner",
-            SaleSummaryGroup.Retainer => "Retainer",
+            SaleSummaryGroup.None => "无",
+            SaleSummaryGroup.Item => "物品",
+            SaleSummaryGroup.World => "服务器",
+            SaleSummaryGroup.IsHq => "高品质",
+            SaleSummaryGroup.Owner => "所属角色",
+            SaleSummaryGroup.Retainer => "雇员",
             _ => saleSummaryGroup.ToString(),
         };
     }

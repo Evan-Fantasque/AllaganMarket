@@ -12,10 +12,10 @@ public class ItemUpdatePeriodSetting(ImGuiService imGuiService)
 
     public override string Key { get; set; } = "ItemUpdatePeriod";
 
-    public override string Name { get; set; } = "Stale Pricing Period";
+    public override string Name { get; set; } = "价格有效期";
 
     public override string HelpText { get; set; } =
-        "The plugin will mark items in yellow once their pricing is considered to be stale. How often should the plugin ask you to price check/update the item in minutes? Viewing the current offerings for an item or updating the price of an update will reset this counter.";
+        "超过此时限后，插件会以黄色标记物品，提醒你重新核价。";
 
     public override string Version { get; set; } = "1.0.0";
 

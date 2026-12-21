@@ -9,10 +9,10 @@ public class ChatNotifySoldItemSetting(ImGuiService imGuiService) : BooleanFormF
 
     public override string Key { get; set; } = "ChatNotifySoldItem";
 
-    public override string Name { get; set; } = "Show chat messages on sale of item?";
+    public override string Name { get; set; } = "物品售出时发送聊天通知";
 
     public override string HelpText { get; set; } =
-        "This will show a message when a sale of an item occurs. At present, this only happens when you view a retainer and AM is able to calculate if the item is sold.";
+        "查看雇员时，插件会根据库存和金币变化判断物品是否已售出，并在聊天栏提醒。";
 
     public override string Version { get; set; } = "1.0.0.1";
 

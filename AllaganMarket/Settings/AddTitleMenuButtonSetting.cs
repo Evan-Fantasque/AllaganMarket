@@ -10,10 +10,10 @@ public class AddTitleMenuButtonSetting(ImGuiService imGuiService)
 
     public override string Key { get; set; } = "AddTitleMenuButton";
 
-    public override string Name { get; set; } = "Add title menu button?";
+    public override string Name { get; set; } = "在标题菜单显示快捷入口";
 
     public override string HelpText { get; set; } =
-        "Should a button to open Allagan Market be added to Dalamud's title menu?";
+        "在卫月标题菜单中添加 Allagan Market 按钮。";
 
     public override string Version { get; set; } = "1.0.0";
 

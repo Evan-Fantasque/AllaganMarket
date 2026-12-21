@@ -167,7 +167,7 @@ public class NotificationService : IHostedService
                     {
                         this.SendMessage(
                             chatType,
-                            $"You have been undercut by {undercutAmount.Value.ToString("C", this.gilNumberFormat)} for {item.Value.Singular.ExtractText()}");
+                            $"压价差额为 {undercutAmount.Value.ToString("C", this.gilNumberFormat)}，物品为{item.Value.Name.ExtractText()}");
                     }
                 }
             }
@@ -175,7 +175,7 @@ public class NotificationService : IHostedService
             {
                 this.SendMessage(
                     chatType,
-                    $"You have been undercut on {undercutItems.Count} items.");
+                    $"有 {undercutItems.Count} 件在售物品被压价。");
             }
             else if (groupingSetting == ChatNotifyUndercutGrouping.GroupByItem)
             {
@@ -197,7 +197,7 @@ public class NotificationService : IHostedService
                     {
                         this.SendMessage(
                             chatType,
-                            $"You have been undercut by {totalUndercutAmount.ToString("C", this.gilNumberFormat)} on {itemGroup.Count()} {item.Value.Singular.ExtractText()} you are selling.");
+                            $"压价差额为 {totalUndercutAmount.ToString("C", this.gilNumberFormat)}，涉及 {itemGroup.Count()} 组{item.Value.Name.ExtractText()}。");
                     }
                 }
             }
@@ -210,7 +210,7 @@ public class NotificationService : IHostedService
                     {
                         this.SendMessage(
                             chatType,
-                            $"You have been undercut on {itemGroup.Count()} items that {retainer.Name} is selling.");
+                            $"{retainer.Name} 有 {itemGroup.Count()} 件在售物品被压价。");
                     }
                 }
             }
@@ -235,7 +235,7 @@ public class NotificationService : IHostedService
             {
                 var chatEntry = new XivChatEntry();
                 chatEntry.Message = new SeStringBuilder().AddText(
-                                                             $"You sold {soldItem.Quantity} {item.Value.Name.ExtractText()} for {soldItem.TotalIncTax.ToString("C", this.gilNumberFormat)}")
+                                                             $"已售出 {soldItem.Quantity} 个{item.Value.Name.ExtractText()}，收入 {soldItem.TotalIncTax.ToString("C", this.gilNumberFormat)}")
                                                          .BuiltString;
                 chatEntry.Type = this.notifySoldItemChatTypeSetting.CurrentValue(this.configuration);
                 this.chatGui.Print(chatEntry);

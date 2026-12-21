@@ -17,9 +17,9 @@ public class UndercutComparisonSetting : EnumFormField<UndercutComparison, Confi
 
     public override string Key { get; set; } = "UndercutComparison";
 
-    public override string Name { get; set; } = "Undercut comparison";
+    public override string Name { get; set; } = "比价范围";
 
-    public override string HelpText { get; set; } = "When determining if an item is undercut, which results should be compared against? This can be changed individually per item. Items that cannot be HQ will ignore this setting.";
+    public override string HelpText { get; set; } = "选择用于判断压价的物品品质。可为单件物品单独设置。无高品质版本的物品不受影响。";
 
     public override string Version { get; set; } = "1.0.0.1";
 
@@ -30,10 +30,10 @@ public class UndercutComparisonSetting : EnumFormField<UndercutComparison, Confi
 
     public override Dictionary<Enum, string> Choices { get; } = new()
     {
-        { UndercutComparison.Any, "Any" },
-        { UndercutComparison.MatchingQuality, "Matches Quality" },
-        { UndercutComparison.NqOnly, "NQ Only" },
-        { UndercutComparison.HqOnly, "HQ Only" },
+        { UndercutComparison.Any, "不限品质" },
+        { UndercutComparison.MatchingQuality, "相同品质" },
+        { UndercutComparison.NqOnly, "仅普通品质" },
+        { UndercutComparison.HqOnly, "仅高品质" },
     };
 
     public SettingType Type { get; set; } = SettingType.Undercutting;

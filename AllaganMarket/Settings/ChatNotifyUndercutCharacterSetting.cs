@@ -13,10 +13,10 @@ public class ChatNotifyUndercutCharacterSetting(ImGuiService imGuiService)
 
     public override string Key { get; set; } = "ChatNotifyUndercutLoginCharacter";
 
-    public override string Name { get; set; } = "Show chat messages for undercuts for which characters?";
+    public override string Name { get; set; } = "压价通知范围";
 
     public override string HelpText { get; set; } =
-        "If chat messages are enabled for undercuts, should undercuts on active characters be shown or all retainers?";
+        "选择只接收当前角色的压价通知，或接收所有雇员的通知。";
 
     public override string Version { get; set; } = "1.0.0";
 
@@ -27,8 +27,8 @@ public class ChatNotifyUndercutCharacterSetting(ImGuiService imGuiService)
 
     public override Dictionary<Enum, string> Choices { get; } = new()
     {
-        { ChatNotifyCharacterEnum.OnlyActiveCharacter, "Only undercuts on active character's retainers" },
-        { ChatNotifyCharacterEnum.AllCharacters, "All retainers" },
+        { ChatNotifyCharacterEnum.OnlyActiveCharacter, "仅当前角色的雇员" },
+        { ChatNotifyCharacterEnum.AllCharacters, "所有雇员" },
     };
 
     public SettingType Type { get; set; } = SettingType.Chat;

@@ -20,7 +20,7 @@ public class UndercutByColumn(NumberFormatInfo gilFormat, ImGuiService imGuiServ
 
     public override string Key { get; set; } = "UndercutBy";
 
-    public override string Name { get; set; } = "Undercut by";
+    public override string Name { get; set; } = "压价差额";
 
     public override string? RenderName { get; set; } = null;
 
@@ -32,7 +32,7 @@ public class UndercutByColumn(NumberFormatInfo gilFormat, ImGuiService imGuiServ
 
     public override string EmptyText { get; set; } = string.Empty;
 
-    public override string HelpText { get; set; } = "How much the item was undercut by.";
+    public override string HelpText { get; set; } = "你的单价高出市场最低价的金额。";
 
     public override string Version { get; set; } = "1.0.0";
 

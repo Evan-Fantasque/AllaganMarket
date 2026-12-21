@@ -12,12 +12,12 @@ public class SettingTypeConfiguration
     {
         return settingType switch
         {
-            Chat => "Chat",
-            General => "General",
-            Undercutting => "Undercutting",
-            SettingType.Features => "Features",
-            Overlays => "Overlays",
-            Highlighting => "Highlighting",
+            Chat => "聊天通知",
+            General => "常规",
+            Undercutting => "压价设置",
+            SettingType.Features => "功能",
+            Overlays => "悬浮窗",
+            Highlighting => "高亮",
             _ => settingType.ToString(),
         };
     }

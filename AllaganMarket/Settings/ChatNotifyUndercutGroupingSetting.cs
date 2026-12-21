@@ -17,10 +17,10 @@ public class ChatNotifyUndercutGroupingSetting : EnumFormField<ChatNotifyUndercu
 
     public override string Key { get; set; } = "UndercutGrouping";
 
-    public override string Name { get; set; } = "Group undercut messages by?";
+    public override string Name { get; set; } = "压价通知分组";
 
     public override string HelpText { get; set; } =
-        "When multiple undercuts occur, how should these be grouped together?";
+        "选择如何合并多条压价通知。";
 
     public override string Version { get; set; } = "1.0.0.1";
 
@@ -31,10 +31,10 @@ public class ChatNotifyUndercutGroupingSetting : EnumFormField<ChatNotifyUndercu
 
     public override Dictionary<Enum, string> Choices => new()
     {
-        { ChatNotifyUndercutGrouping.Individual, "Individually"},
-        { ChatNotifyUndercutGrouping.Together, "All Together"},
-        { ChatNotifyUndercutGrouping.GroupByItem, "By Item"},
-        { ChatNotifyUndercutGrouping.GroupByRetainer, "By Retainer"},
+        { ChatNotifyUndercutGrouping.Individual, "逐条显示"},
+        { ChatNotifyUndercutGrouping.Together, "合并为一条"},
+        { ChatNotifyUndercutGrouping.GroupByItem, "按物品"},
+        { ChatNotifyUndercutGrouping.GroupByRetainer, "按雇员"},
     };
 
     public SettingType Type { get; set; } = SettingType.Chat;

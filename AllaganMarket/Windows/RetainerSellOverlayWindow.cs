@@ -58,7 +58,7 @@ public class RetainerSellOverlayWindow : OverlayWindow
         ShowRetainerOverlaySetting retainerOverlaySetting,
         IRetainerMarketService retainerMarketService,
         UndercutService undercutService)
-        : base(addonLifecycle, gameGui, logger, mediator, imGuiService, "Retainer Sell Overlay")
+        : base(addonLifecycle, gameGui, logger, mediator, imGuiService, "定价悬浮窗")
     {
         this.characterMonitorService = characterMonitorService;
         this.saleTrackerService = saleTrackerService;
@@ -158,7 +158,7 @@ public class RetainerSellOverlayWindow : OverlayWindow
                 this.font,
                 FontAwesomeIcon.Bars,
                 ref currentCursorPosX,
-                "Open the Allagan Market main window.",
+                "打开 Allagan Market 主窗口。",
                 true))
         {
             this.MediatorService.Publish(new ToggleWindowMessage(typeof(MainWindow)));
@@ -170,7 +170,7 @@ public class RetainerSellOverlayWindow : OverlayWindow
                 this.font,
                 FontAwesomeIcon.Cog,
                 ref currentCursorPosX,
-                "Open the Allagan Market configuration window.",
+                "打开 Allagan Market 设置。",
                 true))
         {
             this.MediatorService.Publish(new ToggleWindowMessage(typeof(ConfigWindow)));
@@ -213,29 +213,29 @@ public class RetainerSellOverlayWindow : OverlayWindow
                 marketCache = this.undercutService.GetMarketPriceCache(activeRetainer.WorldId, currentItem.Value.RowId, null);
             }
 
-            var recommendedPrice = recommendedUnitPrice == null ? "No Data" : recommendedUnitPrice.Value.Amount.ToString();
+            var recommendedPrice = recommendedUnitPrice == null ? "暂无数据" : recommendedUnitPrice.Value.Amount.ToString();
 
             using (ImRaii.Table("ItemList", 2, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.NoSavedSettings))
             {
-                ImGui.TableSetupColumn("Name", ImGuiTableColumnFlags.WidthFixed, 120 * ImGui.GetIO().FontGlobalScale);
-                ImGui.TableSetupColumn("Value", ImGuiTableColumnFlags.WidthFixed, 200 * ImGui.GetIO().FontGlobalScale);
+                ImGui.TableSetupColumn("名称", ImGuiTableColumnFlags.WidthFixed, 120 * ImGui.GetIO().FontGlobalScale);
+                ImGui.TableSetupColumn("数值", ImGuiTableColumnFlags.WidthFixed, 200 * ImGui.GetIO().FontGlobalScale);
 
                 ImGui.TableNextRow();
                 ImGui.TableNextColumn();
-                ImGui.Text("Name: ");
+                ImGui.Text("物品名称");
                 ImGui.TableNextColumn();
                 ImGui.Text($"{currentItem.Value.Name}");
 
                 ImGui.TableNextRow();
                 ImGui.TableNextColumn();
-                ImGui.Text("Rec. Unit Price: ");
+                ImGui.Text("建议单价");
 
                 ImGui.TableNextColumn();
                 ImGui.Text($"{recommendedPrice}");
                 ImGui.SameLine();
                 using (ImRaii.Disabled(recommendedUnitPrice == null))
                 {
-                    if (ImGui.SmallButton("Copy to Game"))
+                    if (ImGui.SmallButton("填入游戏"))
                     {
                         if (recommendedUnitPrice != null)
                         {
@@ -256,21 +256,21 @@ public class RetainerSellOverlayWindow : OverlayWindow
                 {
                     ImGui.SameLine();
                     this.ImGuiService.HelpMarker(
-                            "As you have undercut fallback on, the undercut was calculated based off the lowest NQ item.",
+                            "未找到对应品质的报价，已参考普通品质最低价计算建议价。",
                             textColor: ImGuiColors.DalamudYellow);
                 }
 
                 ImGui.TableNextRow();
                 ImGui.TableNextColumn();
-                ImGui.Text("Updated At: ");
+                ImGui.Text("更新时间");
                 ImGui.TableNextColumn();
-                ImGui.Text($"{lastUpdated?.ToString(CultureInfo.CurrentCulture) ?? "No Data"}");
+                ImGui.Text($"{lastUpdated?.ToString(CultureInfo.CurrentCulture) ?? "暂无数据"}");
 
                 ImGui.TableNextRow();
                 ImGui.TableNextColumn();
-                ImGui.Text("Listed At: ");
+                ImGui.Text("上架时间");
                 ImGui.TableNextColumn();
-                ImGui.Text($"{currentSaleItem?.ListedAt.ToString(CultureInfo.CurrentCulture) ?? "N/A"}");
+                ImGui.Text($"{currentSaleItem?.ListedAt.ToString(CultureInfo.CurrentCulture) ?? "—"}");
             }
 
             using (ImRaii.PushFont(this.font.IconFont))
@@ -287,13 +287,13 @@ public class RetainerSellOverlayWindow : OverlayWindow
             {
                 using (ImRaii.Tooltip())
                 {
-                    ImGui.Text($"Sourced From: {marketCache?.GetFormattedType() ?? "N/A"}");
+                    ImGui.Text($"数据来源：{marketCache?.GetFormattedType() ?? "—"}");
                 }
             }
         }
         else
         {
-            ImGui.Text("Please login.");
+            ImGui.Text("请先登录游戏。");
         }
     }
 }

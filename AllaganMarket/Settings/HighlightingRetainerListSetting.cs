@@ -10,10 +10,10 @@ public class HighlightingRetainerListSetting(ImGuiService imGuiService)
 
     public override string Key { get; set; } = "HighlightRetainerList";
 
-    public override string Name { get; set; } = "Highlight retainer list?";
+    public override string Name { get; set; } = "高亮雇员列表";
 
     public override string HelpText { get; set; } =
-        "Should the retainer list be highlighted for undercuts and updates?";
+        "在雇员列表中突出显示被压价或需要更新价格的雇员。";
 
     public override string Version { get; set; } = "1.0.0.3";
 

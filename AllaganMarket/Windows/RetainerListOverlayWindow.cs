@@ -52,7 +52,7 @@ public class RetainerListOverlayWindow : OverlayWindow
         ShowRetainerOverlaySetting retainerOverlaySetting,
         UndercutService undercutService,
         HighlightingRetainerListSetting retainerListSetting)
-        : base(addonLifecycle, gameGui, logger, mediator, imGuiService, "Retainer List Overlay")
+        : base(addonLifecycle, gameGui, logger, mediator, imGuiService, "雇员列表悬浮窗")
     {
         this.characterMonitorService = characterMonitorService;
         this.saleTrackerService = saleTrackerService;
@@ -129,7 +129,7 @@ public class RetainerListOverlayWindow : OverlayWindow
                 this.font,
                 FontAwesomeIcon.Bars,
                 ref currentCursorPosX,
-                "Open the Allagan Market main window.",
+                "打开 Allagan Market 主窗口。",
                 true))
         {
             this.MediatorService.Publish(new ToggleWindowMessage(typeof(MainWindow)));
@@ -141,7 +141,7 @@ public class RetainerListOverlayWindow : OverlayWindow
                 this.font,
                 FontAwesomeIcon.Cog,
                 ref currentCursorPosX,
-                "Open the Allagan Market configuration window.",
+                "打开 Allagan Market 设置。",
                 true))
         {
             this.MediatorService.Publish(new ToggleWindowMessage(typeof(ConfigWindow)));
@@ -153,7 +153,7 @@ public class RetainerListOverlayWindow : OverlayWindow
                 this.font,
                 FontAwesomeIcon.Eye,
                 ref currentCursorPosX,
-                "Show/hide retainers that need to be updated.",
+                "切换需要更新的雇员的显示方式。",
                 true,
                 this.showAllRetainers ? null : ImGuiColors.ParsedGrey))
         {
@@ -167,7 +167,7 @@ public class RetainerListOverlayWindow : OverlayWindow
                 this.font,
                 FontAwesomeIcon.Lightbulb,
                 ref currentCursorPosX,
-                "Toggle highlighting on the retainer list.",
+                "切换雇员列表高亮。",
                 true,
                 retainerHighlighting ? null : ImGuiColors.ParsedGrey))
         {
@@ -186,19 +186,19 @@ public class RetainerListOverlayWindow : OverlayWindow
 
             using (ImRaii.Table("RetainerList", 4, ImGuiTableFlags.SizingFixedFit))
             {
-                ImGui.TableSetupColumn("Name", ImGuiTableColumnFlags.WidthFixed, 100 * ImGui.GetIO().FontGlobalScale);
-                ImGui.TableSetupColumn("Selling", ImGuiTableColumnFlags.WidthFixed, 50 * ImGui.GetIO().FontGlobalScale);
-                ImGui.TableSetupColumn("Undercut", ImGuiTableColumnFlags.WidthFixed, 70 * ImGui.GetIO().FontGlobalScale);
-                ImGui.TableSetupColumn("Last Update", ImGuiTableColumnFlags.WidthFixed, 130 * ImGui.GetIO().FontGlobalScale);
+                ImGui.TableSetupColumn("名称", ImGuiTableColumnFlags.WidthFixed, 100 * ImGui.GetIO().FontGlobalScale);
+                ImGui.TableSetupColumn("在售", ImGuiTableColumnFlags.WidthFixed, 50 * ImGui.GetIO().FontGlobalScale);
+                ImGui.TableSetupColumn("压价", ImGuiTableColumnFlags.WidthFixed, 70 * ImGui.GetIO().FontGlobalScale);
+                ImGui.TableSetupColumn("上次更新", ImGuiTableColumnFlags.WidthFixed, 130 * ImGui.GetIO().FontGlobalScale);
                 ImGui.TableNextRow(ImGuiTableRowFlags.Headers);
                 ImGui.TableNextColumn();
-                ImGui.Text("Name");
+                ImGui.Text("名称");
                 ImGui.TableNextColumn();
-                ImGui.Text("Selling");
+                ImGui.Text("在售");
                 ImGui.TableNextColumn();
-                ImGui.Text("Undercut?");
+                ImGui.Text("被压价");
                 ImGui.TableNextColumn();
-                ImGui.Text("Stale Pricing?");
+                ImGui.Text("需核价");
                 foreach (var retainer in retainers)
                 {
                     var isUnderCut = false;
@@ -237,14 +237,14 @@ public class RetainerListOverlayWindow : OverlayWindow
                     ImGui.Text(sellingCount.ToString());
 
                     ImGui.TableNextColumn();
-                    ImGui.Text(isUnderCut ? "Yes" : "No");
+                    ImGui.Text(isUnderCut ? "是" : "否");
 
                     ImGui.TableNextColumn();
-                    var needsUpdateText = needsUpdate ? "Yes" : "No";
+                    var needsUpdateText = needsUpdate ? "是" : "否";
                     if (nextUpdate != null)
                     {
                         var timeSpan = nextUpdate - DateTime.Now;
-                        needsUpdateText += " (" + timeSpan.Value.Humanize() + ")";
+                        needsUpdateText += " (" + timeSpan.Value.Humanize(culture: System.Globalization.CultureInfo.GetCultureInfo("zh-CN")) + ")";
                     }
 
                     ImGui.Text(needsUpdateText);
@@ -253,12 +253,12 @@ public class RetainerListOverlayWindow : OverlayWindow
 
             if (!retainersToCheck)
             {
-                ImGui.Text("No retainers left to update.");
+                ImGui.Text("所有雇员均已更新。");
             }
         }
         else
         {
-            ImGui.Text("Please login.");
+            ImGui.Text("请先登录游戏。");
         }
     }
 }

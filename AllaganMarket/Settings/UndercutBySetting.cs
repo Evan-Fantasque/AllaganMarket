@@ -13,10 +13,10 @@ public class UndercutBySetting : IntegerFormField<Configuration>, ISetting
 
     public override string Key { get; set; } = "UndercutBy";
 
-    public override string Name { get; set; } = "Undercut amount";
+    public override string Name { get; set; } = "降价金额";
 
     public override string HelpText { get; set; } =
-        "When displaying a recommended undercut price, how many gil should we minus from the lowest price to come to come to the recommended price?";
+        "从市场最低价中减去多少金币来计算建议价。";
 
     public override string Version { get; set; } = "1.0.0.1";
 

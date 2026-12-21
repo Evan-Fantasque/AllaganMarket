@@ -10,10 +10,10 @@ public class ShowRetainerOverlaySetting(ImGuiService imGuiService)
 
     public override string Key { get; set; } = "ShowRetainerOverlay";
 
-    public override string Name { get; set; } = "Show Retainer Overlay?";
+    public override string Name { get; set; } = "显示雇员悬浮窗";
 
     public override string HelpText { get; set; } =
-        "When enabled and you are at a retainer bell, a overlay will display on the right hand side of the retainer list, sales list and when pricing items.";
+        "使用传唤铃时，在雇员列表、出售列表和定价窗口旁显示市场信息。";
 
     public override string Version { get; set; } = "1.0.0";
 

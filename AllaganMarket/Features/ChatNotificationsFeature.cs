@@ -17,7 +17,7 @@ public class ChatNotificationsFeature(IEnumerable<IFormField<Configuration>> set
     ],
     settings)
 {
-    public override string Name { get; } = "Chat Notifications";
+    public override string Name { get; } = "聊天通知";
 
-    public override string Description { get; } = "What messages should be displayed in chat?";
+    public override string Description { get; } = "选择聊天栏显示的通知。";
 }

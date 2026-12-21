@@ -35,17 +35,17 @@ public class ImGuiMenus
 
     public MessageBase? DrawSoldItemMenu(SoldItem soldItem)
     {
-        if (ImGui.Selectable("More Information"))
+        if (ImGui.Selectable("详细信息"))
         {
             return new OpenMoreInformation(soldItem.ItemId);
         }
 
-        if (this.recipeItemIds.Contains(soldItem.ItemId) && ImGui.Selectable("Open Crafting Log"))
+        if (this.recipeItemIds.Contains(soldItem.ItemId) && ImGui.Selectable("打开制作笔记"))
         {
             this.gameInterfaceService.OpenCraftingLog(soldItem.ItemId);
         }
 
-        if (ImGui.Selectable("Delete Sold Item"))
+        if (ImGui.Selectable("删除售出记录"))
         {
             return new DeleteSoldItem(soldItem);
         }
@@ -55,54 +55,54 @@ public class ImGuiMenus
 
     public MessageBase? DrawSaleItemMenu(SaleItem saleItem)
     {
-        if (ImGui.Selectable("More Information"))
+        if (ImGui.Selectable("详细信息"))
         {
             return new OpenMoreInformation(saleItem.ItemId);
         }
 
-        if (this.recipeItemIds.Contains(saleItem.ItemId) && ImGui.Selectable("Open Crafting Log"))
+        if (this.recipeItemIds.Contains(saleItem.ItemId) && ImGui.Selectable("打开制作笔记"))
         {
             this.gameInterfaceService.OpenCraftingLog(saleItem.ItemId);
         }
 
-        if (ImGui.Selectable("Mark as Updated"))
+        if (ImGui.Selectable("标记为已更新"))
         {
             this.undercutService.InsertFakeMarketPriceCache(saleItem);
         }
 
         ImGui.NewLine();
-        ImGui.Text("Undercut Settings:");
+        ImGui.Text("压价设置");
         ImGui.Separator();
 
 
-        if (ImGui.Selectable("Use Default", this.configuration.GetUndercutComparison(saleItem.ItemId) == null))
+        if (ImGui.Selectable("使用默认设置", this.configuration.GetUndercutComparison(saleItem.ItemId) == null))
         {
             this.configuration.RemoveUndercutComparison(saleItem.ItemId);
         }
 
         if (ImGui.Selectable(
-                "Any",
+                "不限品质",
                 this.configuration.GetUndercutComparison(saleItem.ItemId) == UndercutComparison.Any))
         {
             this.configuration.SetUndercutComparison(saleItem.ItemId, UndercutComparison.Any);
         }
 
         if (ImGui.Selectable(
-                "NQ Only",
+                "仅普通品质",
                 this.configuration.GetUndercutComparison(saleItem.ItemId) == UndercutComparison.NqOnly))
         {
             this.configuration.SetUndercutComparison(saleItem.ItemId, UndercutComparison.NqOnly);
         }
 
         if (ImGui.Selectable(
-                "HQ Only",
+                "仅高品质",
                 this.configuration.GetUndercutComparison(saleItem.ItemId) == UndercutComparison.HqOnly))
         {
             this.configuration.SetUndercutComparison(saleItem.ItemId, UndercutComparison.HqOnly);
         }
 
         if (ImGui.Selectable(
-                "Matching Quality",
+                "相同品质",
                 this.configuration.GetUndercutComparison(saleItem.ItemId) == UndercutComparison.MatchingQuality))
         {
             this.configuration.SetUndercutComparison(saleItem.ItemId, UndercutComparison.MatchingQuality);

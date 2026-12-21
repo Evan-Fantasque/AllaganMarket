@@ -9,9 +9,9 @@ public class RetainerOverlayCollapsedSetting(ImGuiService imGuiService) : Boolea
 
     public override string Key { get; set; } = "RetainerOverlayCollapsed";
 
-    public override string Name { get; set; } = "Retainer Overlay - Collapsed?";
+    public override string Name { get; set; } = "折叠雇员悬浮窗";
 
-    public override string HelpText { get; set; } = "Is the retainer overlay currently collapsed?";
+    public override string HelpText { get; set; } = "折叠雇员悬浮窗中的详细信息。";
 
     public override string Version { get; set; } = "1.0.0";
 

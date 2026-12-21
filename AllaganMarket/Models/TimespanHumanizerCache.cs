@@ -22,7 +22,7 @@ public class TimeSpanHumanizerCache
     {
         if (timeSpan.Days == 0 && timeSpan.Hours == 0 && timeSpan.Minutes == 0)
         {
-            return "Just Now";
+            return "刚刚";
         }
 
         var roundedTimeSpan = new TimeSpan(timeSpan.Days, timeSpan.Hours, timeSpan.Minutes, 0);
@@ -32,7 +32,7 @@ public class TimeSpanHumanizerCache
             return humanized;
         }
 
-        humanized = roundedTimeSpan.Humanize();
+        humanized = roundedTimeSpan.Humanize(culture: System.Globalization.CultureInfo.GetCultureInfo("zh-CN"));
 
         this.AddToCache(roundedTimeSpan, humanized);
 

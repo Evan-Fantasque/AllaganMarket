@@ -9,10 +9,10 @@ public class AddDtrBarEntrySetting(ImGuiService imGuiService) : BooleanFormField
 
     public override string Key { get; set; } = "AddDtrBarEntry";
 
-    public override string Name { get; set; } = "Add undercut notification to server info bar?";
+    public override string Name { get; set; } = "在服务器信息栏显示压价提醒";
 
     public override string HelpText { get; set; } =
-        "Adds a entry to the server info bar that informs you of the number of items you have for sale that have been undercut.";
+        "在服务器信息栏显示被压价的在售物品数量。";
 
     public override string Version { get; set; } = "1.0.0";
 

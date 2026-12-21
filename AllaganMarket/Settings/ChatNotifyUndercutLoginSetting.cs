@@ -10,10 +10,10 @@ public class ChatNotifyUndercutLoginSetting(ImGuiService imGuiService)
 
     public override string Key { get; set; } = "ChatNotifyUndercutLogin";
 
-    public override string Name { get; set; } = "Show chat message for undercuts on login?";
+    public override string Name { get; set; } = "登录时显示压价通知";
 
     public override string HelpText { get; set; } =
-        "When you first login should the plugin notify you of any undercuts that have occurred on your items?";
+        "登录时提醒你哪些在售物品已被压价。";
 
     public override string Version { get; set; } = "1.0.0";
 

@@ -18,7 +18,7 @@ public class WorldColumn(ExcelSheet<World> worldSheet, ImGuiService imGuiService
 
     public override string Key { get; set; } = "World";
 
-    public override string Name { get; set; } = "World";
+    public override string Name { get; set; } = "服务器";
 
     public override string? RenderName { get; set; } = null;
 
@@ -30,7 +30,7 @@ public class WorldColumn(ExcelSheet<World> worldSheet, ImGuiService imGuiService
 
     public override string EmptyText { get; set; } = string.Empty;
 
-    public override string HelpText { get; set; } = "The world";
+    public override string HelpText { get; set; } = "所属服务器。";
 
     public override string Version { get; set; } = "1.0.0";
 
@@ -56,7 +56,7 @@ public class WorldColumn(ExcelSheet<World> worldSheet, ImGuiService imGuiService
                        string.Empty;
             }
 
-            return "N/A";
+            return "—";
         }
 
         return string.Empty;

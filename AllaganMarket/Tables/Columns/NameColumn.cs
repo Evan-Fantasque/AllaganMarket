@@ -31,7 +31,7 @@ public class NameColumn(
 
     public override string Key { get; set; } = "Name";
 
-    public override string Name { get; set; } = "Name";
+    public override string Name { get; set; } = "名称";
 
     public override string? RenderName { get; set; } = null;
 
@@ -43,7 +43,7 @@ public class NameColumn(
 
     public override string EmptyText { get; set; } = string.Empty;
 
-    public override string HelpText { get; set; } = "The name of the item";
+    public override string HelpText { get; set; } = "物品名称。";
 
     public override string Version { get; set; } = "1.0.0";
 
@@ -52,7 +52,7 @@ public class NameColumn(
         if (!saleSummaryItem.Grouping.IsGrouped && saleSummaryItem.ItemId != null)
         {
             return itemSheet.GetRowOrDefault(saleSummaryItem.ItemId.Value)?.Name.ExtractText() ??
-                   "Unknown Item";
+                   "未知物品";
         }
 
         if (!this.formattedNames.ContainsKey(saleSummaryItem.Grouping))
@@ -112,7 +112,7 @@ public class NameColumn(
         {
             if (item.SaleItem.ItemId == 0)
             {
-                return "Empty Slot";
+                return "空栏位";
             }
 
             return itemSheet.GetRowOrDefault(item.SaleItem.ItemId)?.Name.ToString() ?? string.Empty;

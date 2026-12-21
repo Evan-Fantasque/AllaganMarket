@@ -14,7 +14,7 @@ public class IsHQColumn(ImGuiService imGuiService)
 
     public override string Key { get; set; } = "IsHQ";
 
-    public override string Name { get; set; } = "Is HQ?";
+    public override string Name { get; set; } = "高品质";
 
     public override string? RenderName { get; set; } = null;
 
@@ -24,7 +24,7 @@ public class IsHQColumn(ImGuiService imGuiService)
 
     public override ImGuiTableColumnFlags ColumnFlags { get; set; } = ImGuiTableColumnFlags.None;
 
-    public override string HelpText { get; set; } = "Is the item high quality?";
+    public override string HelpText { get; set; } = "该物品是否为高品质。";
 
     public override string Version { get; set; } = "1.0.0";
 
@@ -52,7 +52,7 @@ public class IsHQColumn(ImGuiService imGuiService)
                 return item.SaleSummaryItem.IsHq.Value ? "true" : "false";
             }
 
-            return "N/A";
+            return "—";
         }
 
         return null;

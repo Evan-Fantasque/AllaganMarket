@@ -45,7 +45,7 @@ public class ConfigWindow : ExtendedWindow, IDisposable
         SettingTypeConfiguration settingTypeConfiguration,
         IEnumerable<SettingPage> settingPages,
         IPluginLog pluginLog)
-        : base(mediatorService, imGuiService, "Allagan Market - Configuration")
+        : base(mediatorService, imGuiService, "Allagan Market 设置")
     {
         this.SizeConstraints = new WindowSizeConstraints
         {
@@ -84,19 +84,19 @@ public class ConfigWindow : ExtendedWindow, IDisposable
     {
         if (ImGui.BeginMenuBar())
         {
-            if (ImGui.BeginMenu("File"))
+            if (ImGui.BeginMenu("文件"))
             {
-                if (ImGui.MenuItem("Main Window"))
+                if (ImGui.MenuItem("主窗口"))
                 {
                     this.MediatorService.Publish(new OpenWindowMessage(typeof(MainWindow)));
                 }
 
-                if (ImGui.MenuItem("Report a Issue"))
+                if (ImGui.MenuItem("反馈问题"))
                 {
                     "https://github.com/Critical-Impact/AllaganMarket".OpenBrowser();
                 }
 
-                if (ImGui.MenuItem("Enable Verbose Logging", "", this.pluginLog.MinimumLogLevel == LogEventLevel.Verbose))
+                if (ImGui.MenuItem("启用详细日志", "", this.pluginLog.MinimumLogLevel == LogEventLevel.Verbose))
                 {
                     if (this.pluginLog.MinimumLogLevel == LogEventLevel.Verbose)
                     {
@@ -113,7 +113,7 @@ public class ConfigWindow : ExtendedWindow, IDisposable
                     "https://ko-fi.com/critical_impact".OpenBrowser();
                 }
 
-                if (ImGui.MenuItem("Close"))
+                if (ImGui.MenuItem("关闭"))
                 {
                     this.IsOpen = false;
                 }
@@ -121,18 +121,18 @@ public class ConfigWindow : ExtendedWindow, IDisposable
                 ImGui.EndMenu();
             }
 
-            if (ImGui.BeginMenu("Wizard"))
+            if (ImGui.BeginMenu("设置向导"))
             {
                 var hasNewFeatures = this.configurationWizardService.HasNewFeatures;
                 using var disabled = ImRaii.Disabled(!hasNewFeatures);
-                if (ImGui.MenuItem("Configure New Features"))
+                if (ImGui.MenuItem("配置新功能"))
                 {
                     this.MediatorService.Publish(new OpenWindowMessage(typeof(WizardWindow)));
                 }
 
                 disabled.Dispose();
 
-                if (ImGui.MenuItem("Reconfigure All Features"))
+                if (ImGui.MenuItem("重新配置全部功能"))
                 {
                     this.configurationWizardService.ClearFeaturesSeen();
                     this.MediatorService.Publish(new OpenWindowMessage(typeof(WizardWindow)));
@@ -147,11 +147,11 @@ public class ConfigWindow : ExtendedWindow, IDisposable
         this.verticalSplitter.Draw(
             () =>
             {
-                ImGui.Text("Configuration");
+                ImGui.Text("设置");
                 ImGui.Separator();
                 foreach (var group in this.settings)
                 {
-                    if (ImGui.Selectable(group.Key.ToString(), group.Key == this.currentSettingType))
+                    if (ImGui.Selectable(SettingTypeConfiguration.GetFormattedName(group.Key), group.Key == this.currentSettingType))
                     {
                         this.currentSettingType = group.Key;
                     }

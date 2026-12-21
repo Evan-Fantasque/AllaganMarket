@@ -86,7 +86,7 @@ public class DtrService(
             }
 
             this.dtrBarEntry.Text = new SeStringBuilder().AddText($"{underCuts} {text}").BuiltString;
-            this.dtrBarEntry.Tooltip = new SeStringBuilder().AddText($"You currently have {underCuts} undercut items")
+            this.dtrBarEntry.Tooltip = new SeStringBuilder().AddText($"有 {underCuts} 件在售物品被压价")
                                                             .BuiltString;
         }
     }

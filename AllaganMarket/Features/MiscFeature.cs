@@ -14,7 +14,7 @@ public class MiscFeature(IEnumerable<IFormField<Configuration>> settings) : Feat
     ],
     settings)
 {
-    public override string Name { get; } = "Misc Features";
+    public override string Name { get; } = "其他功能";
 
-    public override string Description { get; } = "Miscellaneous features that improve your overall experience.";
+    public override string Description { get; } = "调整其他使用偏好。";
 }

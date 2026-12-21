@@ -31,19 +31,19 @@ public class CommandService : IHostedService
         this.commands = new List<CommandRegistration>
         {
             new("/allaganmarket",
-                "Shows the Allagan Market main window.",
+                "打开 Allagan Market 主窗口。",
                 (args) => this.mediatorService.Publish(new ToggleWindowMessage(typeof(MainWindow)))),
 
             new("/amarket",
-                "Alias for /allaganmarket.",
+                "等同于 /allaganmarket。",
                 (args) => this.mediatorService.Publish(new ToggleWindowMessage(typeof(MainWindow)))),
 
             new("/amconfig",
-                "Shows the Allagan Market configuration window.",
+                "打开 Allagan Market 设置。",
                 (args) => this.mediatorService.Publish(new ToggleWindowMessage(typeof(ConfigWindow)))),
 
             new("/amdebug",
-                "Shows the Allagan Market debug window.",
+                "打开 Allagan Market 调试窗口。",
                 (args) => this.mediatorService.Publish(new ToggleWindowMessage(typeof(AllaganDebugWindow)))),
         };
     }

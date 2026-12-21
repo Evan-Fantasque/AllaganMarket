@@ -15,9 +15,9 @@ public class SaleSummaryDateRangeFormField(ImGuiService imGuiService)
 
     public override string Key { get; set; } = "SaleSummaryDateRange";
 
-    public override string Name { get; set; } = "Sale Summary Date Range";
+    public override string Name { get; set; } = "统计日期范围";
 
-    public override string HelpText { get; set; } = "Sets the date range for the sale summary results.";
+    public override string HelpText { get; set; } = "选择要统计的日期范围。";
 
     public override string Version { get; set; } = "1.0.0";
 }

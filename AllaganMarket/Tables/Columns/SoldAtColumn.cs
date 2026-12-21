@@ -18,7 +18,7 @@ public class SoldAtColumn(ImGuiService imGuiService, StringColumnFilter stringCo
 
     public override string Key { get; set; } = "SoldAt";
 
-    public override string Name { get; set; } = "Sold At";
+    public override string Name { get; set; } = "售出时间";
 
     public override string? RenderName { get; set; } = null;
 
@@ -31,7 +31,7 @@ public class SoldAtColumn(ImGuiService imGuiService, StringColumnFilter stringCo
     public override string EmptyText { get; set; } = string.Empty;
 
     public override string HelpText { get; set; } =
-        "When the item was sold.";
+        "物品的成交时间。";
 
     public override string Version { get; set; } = "1.0.0";
 

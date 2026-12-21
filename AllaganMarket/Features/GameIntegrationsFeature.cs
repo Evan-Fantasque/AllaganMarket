@@ -10,7 +10,7 @@ public class GameIntegrationsFeature(IEnumerable<IFormField<Configuration>> sett
     ],
     settings)
 {
-    public override string Name { get; } = "Game Integrations";
+    public override string Name { get; } = "游戏功能";
 
-    public override string Description { get; } = "Activate features that integrate directly into the game.";
+    public override string Description { get; } = "在游戏界面中启用市场功能。";
 }

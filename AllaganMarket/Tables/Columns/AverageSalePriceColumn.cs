@@ -17,9 +17,9 @@ public class AverageSalePriceColumn(NumberFormatInfo gilFormat, ImGuiService imG
 
     public override string Key { get; set; } = "AverageSalePrice";
 
-    public override string Name { get; set; } = "Avg. Sale Price";
+    public override string Name { get; set; } = "平均售价";
 
-    public override string HelpText { get; set; } = "The average sale price of this item.";
+    public override string HelpText { get; set; } = "该物品的平均成交价。";
 
     public override string Version { get; set; } = "1.0.0";
 

@@ -1,12 +1,14 @@
 {
-    "Author": "Critical_Impact",
-    "Name": "Allagan Market",
-    "Punchline": "Get your retainer sales organized, track active sales, historical sales and undercutting!",
-    "Description": "Allagan Market's primary purpose is to provide a list of all retainer listings/sales across all characters.\n\nIt'll do it's best to track your sales but it works best when it's always on!",
+    "Author": "Critical_Impact (original), Evan-Fantasque (CN)",
+    "Name": "Allagan Market 国服版",
+    "Punchline": "追踪雇员在售物品、销售记录与压价情况。",
+    "Description": "国服 API 15 社区适配版。召唤雇员后读取出售列表，汇总多角色的在售物品、成交记录和价格变化。请勿与原版同时加载。",
     "ApplicableVersion": "any",
+    "AcceptsFeedback": false,
     "Tags": [
         "market",
         "sales",
         "retainers"
-    ]
+    ],
+    "RepoUrl": "https://github.com/Evan-Fantasque/AllaganMarket/tree/cn/api15"
 }

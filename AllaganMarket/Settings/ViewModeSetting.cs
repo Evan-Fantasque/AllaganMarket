@@ -12,10 +12,10 @@ public class ViewModeSetting(ImGuiService imGuiService) : EnumFormField<ViewMode
 
     public override string Key { get; set; } = "ViewMode";
 
-    public override string Name { get; set; } = "Sales/Sold View Mode";
+    public override string Name { get; set; } = "在售与历史记录视图";
 
     public override string HelpText { get; set; } =
-        "How should the sales/sold tabs be laid out, in a grid or in a list?";
+        "选择网格或列表布局。";
 
     public override string Version { get; set; } = "1.0.0";
 
@@ -26,8 +26,8 @@ public class ViewModeSetting(ImGuiService imGuiService) : EnumFormField<ViewMode
 
     public override Dictionary<Enum, string> Choices { get; } = new()
     {
-        [ViewMode.Grid] = "Grid",
-        [ViewMode.List] = "List",
+        [ViewMode.Grid] = "网格",
+        [ViewMode.List] = "列表",
     };
 
     public SettingType Type { get; set; } = SettingType.General;

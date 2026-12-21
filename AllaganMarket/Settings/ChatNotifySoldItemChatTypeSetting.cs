@@ -18,10 +18,10 @@ public class ChatNotifySoldItemChatTypeSetting : XivChatTypeFormField, ISetting
 
     public override string Key { get; set; } = "SoldItemChatType";
 
-    public override string Name { get; set; } = "Show chat messages on sale of item - chat type";
+    public override string Name { get; set; } = "售出通知频道";
 
     public override string HelpText { get; set; } =
-        "If `Show chat messages on sale of item` is enabled, which chat channel should these messages be directed to?";
+        "选择物品售出通知使用的聊天频道。";
 
     public override string Version { get; set; } = "1.0.0.1";
 

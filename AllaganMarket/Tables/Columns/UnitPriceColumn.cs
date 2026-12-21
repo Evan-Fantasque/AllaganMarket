@@ -17,7 +17,7 @@ public class UnitPriceColumn(NumberFormatInfo gilFormat, ImGuiService imGuiServi
 
     public override string Key { get; set; } = "UnitPrice";
 
-    public override string Name { get; set; } = "Unit Price";
+    public override string Name { get; set; } = "单价";
 
     public override string? RenderName { get; set; }
 
@@ -29,7 +29,7 @@ public class UnitPriceColumn(NumberFormatInfo gilFormat, ImGuiService imGuiServi
 
     public override string EmptyText { get; set; } = string.Empty;
 
-    public override string HelpText { get; set; } = "The unit price of the item being sold.";
+    public override string HelpText { get; set; } = "在售物品的单价。";
 
     public override string Version { get; set; } = "1.0.0";
 

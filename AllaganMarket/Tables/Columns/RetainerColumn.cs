@@ -20,7 +20,7 @@ public class RetainerColumn(
 
     public override string Key { get; set; } = "RetainerName";
 
-    public override string Name { get; set; } = "Retainer";
+    public override string Name { get; set; } = "雇员";
 
     public override string? RenderName { get; set; } = null;
 
@@ -32,7 +32,7 @@ public class RetainerColumn(
 
     public override string EmptyText { get; set; } = string.Empty;
 
-    public override string HelpText { get; set; } = "The name of the retainer";
+    public override string HelpText { get; set; } = "雇员名称。";
 
     public override string Version { get; set; } = "1.0.0";
 
@@ -58,7 +58,7 @@ public class RetainerColumn(
                        string.Empty;
             }
 
-            return "N/A";
+            return "—";
         }
 
         return string.Empty;

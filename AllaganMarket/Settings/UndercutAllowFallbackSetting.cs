@@ -13,10 +13,10 @@ public class UndercutAllowFallbackSetting : BooleanFormField<Configuration>, ISe
 
     public override string Key { get; set; } = "UndercutAllowFallback";
 
-    public override string Name { get; set; } = "Undercut fallback";
+    public override string Name { get; set; } = "无同品质报价时参考其他品质";
 
     public override string HelpText { get; set; } =
-        "When determining if you have been undercut and there are no listings for the quality selected, should AT fallback to using a price from the other quality. i.e. there are no HQ entries, it will use NQ entries instead. ";
+        "没有对应品质的报价时，允许参考另一品质的价格。例如没有高品质报价时使用普通品质报价。";
 
     public override string Version { get; set; } = "1.1.0.9";
 

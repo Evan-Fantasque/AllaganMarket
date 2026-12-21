@@ -44,15 +44,15 @@ public class MarketPriceCache : ICsv
         switch (this.Type)
         {
             case MarketPriceCacheType.Game:
-                return "In-Game";
+                return "游戏内";
             case MarketPriceCacheType.UniversalisWS:
             case MarketPriceCacheType.UniversalisReq:
                 return "Universalis";
             case MarketPriceCacheType.Override:
-                return "Forced Update";
+                return "手动刷新";
         }
 
-        return "Unknown";
+        return "未知";
     }
 
     public static string[] GetHeaders()

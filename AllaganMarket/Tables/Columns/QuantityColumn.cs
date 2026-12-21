@@ -15,7 +15,7 @@ public class QuantityColumn(ImGuiService imGuiService, StringColumnFilter string
 
     public override string Key { get; set; } = "quantity";
 
-    public override string Name { get; set; } = "Quantity";
+    public override string Name { get; set; } = "数量";
 
     public override string? RenderName { get; set; }
 
@@ -27,7 +27,7 @@ public class QuantityColumn(ImGuiService imGuiService, StringColumnFilter string
 
     public override string EmptyText { get; set; } = string.Empty;
 
-    public override string HelpText { get; set; } = "The quantity of item being sold.";
+    public override string HelpText { get; set; } = "本次出售的物品数量。";
 
     public override string Version { get; set; } = "1.0.0";
 
