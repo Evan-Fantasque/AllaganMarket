@@ -1,0 +1,31 @@
+[
+  {
+    "Author": "Critical_Impact (original), Evan-Fantasque (CN)",
+    "Name": "Allagan Market 国服版",
+    "InternalName": "AllaganMarketCN",
+    "AssemblyVersion": "1.4.0.4",
+    "Description": "国服 API 15 社区适配版。召唤雇员后读取出售列表，汇总多角色的在售物品、成交记录和价格变化。与原版共用设置及历史记录。请先停用原版和旧开发版，再启用本版。",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/Evan-Fantasque/AllaganMarket/tree/cn/api15",
+    "Tags": [
+      "market",
+      "sales",
+      "retainers"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "追踪雇员在售物品、销售记录与压价情况。",
+    "AcceptsFeedback": false,
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/Evan-Fantasque/AllaganMarket/plugin-repo/AllaganMarketCN/1.4.0.4/latest.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/Evan-Fantasque/AllaganMarket/plugin-repo/AllaganMarketCN/1.4.0.4/latest.zip",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/Evan-Fantasque/AllaganMarket/plugin-repo/AllaganMarketCN/1.4.0.4/latest.zip",
+    "IconUrl": "https://raw.githubusercontent.com/Evan-Fantasque/AllaganMarket/plugin-repo/AllaganMarketCN/1.4.0.4/icon.png",
+    "DownloadCount": 0,
+    "LastUpdate": 1797840085,
+    "IsHide": false,
+    "IsTestingExclusive": false
+  }
+]
