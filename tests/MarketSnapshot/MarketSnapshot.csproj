@@ -1,9 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Nullable>enable</Nullable>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../AllaganMarket/Services/MarketSnapshot.cs" Link="MarketSnapshot.cs" />
+    <Compile Include="../../AllaganMarket/Services/StableRead.cs" Link="StableRead.cs" />
   </ItemGroup>
 </Project>

@@ -28,6 +28,7 @@ public class CharacterMonitorService(
     IPluginLog pluginLog) : ICharacterMonitorService
 {
     private ulong cachedRetainerId;
+    private long nextRetainerCheck;
 
     public Dictionary<ulong, Character> Characters { get; private set; } = [];
 
@@ -154,13 +155,15 @@ public class CharacterMonitorService(
 
     private unsafe void UpdateRetainer()
     {
-        var retainerId = this.cachedRetainerId;
-        if (retainerId != 0 && objectTable.LocalPlayer != null)
+        var retainerId = retainerService.RetainerId;
+        var manager = RetainerManager.Instance();
+        if (retainerId != 0 && objectTable.LocalPlayer != null && playerState.ContentId != 0 &&
+            manager != null && manager->IsReady)
         {
             pluginLog.Verbose($"Updating retainers: {retainerId}");
             for (byte index = 0; index < 10; index++)
             {
-                var retainer = RetainerManager.Instance()->GetRetainerBySortedIndex(index);
+                var retainer = manager->GetRetainerBySortedIndex(index);
                 if (retainer != null && retainer->RetainerId != 0)
                 {
                     if (retainer->RetainerId == retainerId)
@@ -178,6 +181,8 @@ public class CharacterMonitorService(
                         newRetainer.RetainerTown = retainer->Town;
                         newRetainer.OwnerId = playerState.ContentId;
                         this.Characters[retainerId] = newRetainer;
+                        this.cachedRetainerId = retainerId;
+                        break;
                     }
                 }
             }
@@ -216,9 +221,16 @@ public class CharacterMonitorService(
 
     private void FrameworkOnUpdate(IFramework framework1)
     {
-        if (retainerService.RetainerId == 0 && this.cachedRetainerId != 0)
+        if (retainerService.RetainerId == 0)
         {
             this.cachedRetainerId = 0;
+            this.nextRetainerCheck = 0;
+        }
+        else if (this.cachedRetainerId != retainerService.RetainerId && Environment.TickCount64 >= this.nextRetainerCheck)
+        {
+            // The plugin may start after SelectString was already set up.
+            this.nextRetainerCheck = Environment.TickCount64 + 250;
+            this.UpdateRetainer();
         }
     }
 
@@ -226,7 +238,6 @@ public class CharacterMonitorService(
     {
         if (retainerService.RetainerId != 0)
         {
-            this.cachedRetainerId = retainerService.RetainerId;
             this.UpdateRetainer();
         }
     }

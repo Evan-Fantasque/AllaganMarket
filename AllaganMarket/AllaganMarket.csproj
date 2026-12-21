@@ -20,6 +20,10 @@
     <PackageReference Include="System.Reactive" Version="7.0.0" />
   </ItemGroup>
   <ItemGroup>
+    <ContentWithTargetPath Include="..\LICENSE.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>LICENSE.md</TargetPath>
+    </ContentWithTargetPath>
     <ContentWithTargetPath Include="Images\logo.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <TargetPath>Images\logo.png</TargetPath>

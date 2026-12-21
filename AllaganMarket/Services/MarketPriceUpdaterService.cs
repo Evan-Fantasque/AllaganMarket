@@ -13,7 +13,7 @@ using Microsoft.Extensions.Hosting;
 namespace AllaganMarket.Services;
 
 /// <summary>
-/// Decodes the market price packets and caches them.
+/// Reports market board requests for the undercut service.
 /// </summary>
 public class MarketPriceUpdaterService(IGameInteropProvider gameInteropProvider, IPluginLog pluginLog)
     : IHostedService, IDisposable

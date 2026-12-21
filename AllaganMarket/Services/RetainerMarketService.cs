@@ -37,11 +37,15 @@ public class RetainerMarketService(
     IGameGui gameGui,
     IAtkOrderService atkOrderService) : IRetainerMarketService
 {
+    private readonly StableRead<SaleItem?> pending = new();
     private ulong retainerId;
+    private long? waitingSince;
+    private bool waitLogged;
     private bool initialLoadingDone;
     private long nextCheck;
 
     private Hook<AgentInterface.Delegates.ReceiveEvent>? onReceiveEventHook;
+
     public delegate void ItemEventDelegate(RetainerMarketListEvent listEvent);
 
     public delegate void MarketEventDelegate();
@@ -96,9 +100,9 @@ public class RetainerMarketService(
 
     public SaleItem?[] SaleItems { get; private set; } = new SaleItem[20];
 
-    private RetainerMarketListEvent? MarketListEvent { get; set; }
-
     public HashSet<short> ActiveSlots { get; } = [];
+
+    private RetainerMarketListEvent? MarketListEvent { get; set; }
 
     public void Dispose()
     {
@@ -150,10 +154,9 @@ public class RetainerMarketService(
         {
             this.PluginLog.Verbose("Item added to market.");
             var currentOrder = this.AtkOrderService.GetCurrentOrder();
-            if (!this.HasCurrentSnapshot())
+            if (this.RetainerService.RetainerId == 0 || !this.HasCurrentSnapshot())
             {
-                this.PluginLog.Verbose("RetainerMarket has not been seen.");
-                this.InBadState = true;
+                this.InBadState = this.RetainerService.RetainerId != 0;
                 return this.onReceiveEventHook!.Original(thisPtr, returnValue, values, a4, eventKind);
             }
 
@@ -162,7 +165,6 @@ public class RetainerMarketService(
                 this.PluginLog.Verbose("No market order is available, unable to parse.");
                 return this.onReceiveEventHook!.Original(thisPtr, returnValue, values, a4, eventKind);
             }
-
 
             var selectedItemContainer = this.InventoryService.GetInventoryContainer(InventoryType.BlockedItems);
             if (selectedItemContainer == null || values == null || a4 == 0)
@@ -355,11 +357,24 @@ public class RetainerMarketService(
                this.InventoryService.IsMarketReady(this.retainerId);
     }
 
+    private bool WaitForSnapshot(string reason)
+    {
+        this.pending.Reset();
+        this.waitingSince ??= Environment.TickCount64;
+        if (!this.waitLogged && Environment.TickCount64 - this.waitingSince >= 5000)
+        {
+            this.waitLogged = true;
+            this.PluginLog.Warning($"[CN] 雇员出售列表同步超时，仍在重试：{reason}");
+        }
+
+        return false;
+    }
+
     private unsafe bool TryLoadItems(ulong id, Dictionary<int, int>? order)
     {
-        if (!this.InventoryService.IsMarketReady(id))
+        if (this.RetainerService.RetainerWorldId == 0 || !this.InventoryService.IsMarketReady(id))
         {
-            return false;
+            return this.WaitForSnapshot("雇员身份或库存容器未就绪");
         }
 
         var manager = InventoryManager.Instance();
@@ -368,7 +383,7 @@ public class RetainerMarketService(
         if (manager == null || retainer == null || market == null || market->Items == null ||
             !market->IsLoaded || market->Size != MarketSnapshot.Capacity)
         {
-            return false;
+            return this.WaitForSnapshot("出售栏位数量或状态异常");
         }
 
         uint occupied = 0, priced = 0, listed = 0;
@@ -390,7 +405,7 @@ public class RetainerMarketService(
             var price = manager->GetRetainerMarketPrice(i);
             if (item.Quantity <= 0 || item.Slot != i)
             {
-                return false;
+                return this.WaitForSnapshot("物品数量或栏位未就绪");
             }
 
             if (price > 0)
@@ -402,12 +417,24 @@ public class RetainerMarketService(
             items[i] = new SaleItem(item, price, id, this.RetainerService.RetainerWorldId, position);
         }
 
-        if (!MarketSnapshot.IsComplete(id, retainer->RetainerId, retainer->MarketItemCount,
-                occupied, priced, order == null ? null : listed))
+        if (!MarketSnapshot.IsComplete(
+                id,
+                retainer->RetainerId,
+                retainer->MarketItemCount,
+                occupied,
+                priced,
+                order == null ? null : listed))
+        {
+            return this.WaitForSnapshot("库存与价格、出售列表或雇员摘要不一致");
+        }
+
+        if (!this.pending.Confirm(id, this.RetainerService.RetainerGil, items))
         {
             return false;
         }
 
+        this.waitingSince = null;
+        this.waitLogged = false;
         this.SaleItems = items;
         return true;
     }
@@ -424,6 +451,9 @@ public class RetainerMarketService(
             this.MarketListEvent = null;
             this.ActiveSlots.Clear();
             this.SaleItems = new SaleItem?[MarketSnapshot.Capacity];
+            this.pending.Reset();
+            this.waitingSince = null;
+            this.waitLogged = false;
             this.nextCheck = 0;
             if (wasOpen)
             {
@@ -446,6 +476,7 @@ public class RetainerMarketService(
             var menu = gameGui.GetAddonByName("SelectString");
             if (!this.InBadState || menu == IntPtr.Zero || !menu.IsVisible)
             {
+                this.pending.Reset();
                 return;
             }
         }
@@ -455,7 +486,14 @@ public class RetainerMarketService(
         }
 
         var order = selling ? this.AtkOrderService.GetCurrentOrder() : null;
-        if ((selling && order == null) || !this.TryLoadItems(id, order))
+        if (selling && order == null)
+        {
+            this.WaitForSnapshot("出售列表尚未就绪");
+            this.InBadState = true;
+            return;
+        }
+
+        if (!this.TryLoadItems(id, order))
         {
             this.InBadState = true;
             return;

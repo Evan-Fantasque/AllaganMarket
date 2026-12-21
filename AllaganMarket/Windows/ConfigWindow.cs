@@ -91,9 +91,9 @@ public class ConfigWindow : ExtendedWindow, IDisposable
                     this.MediatorService.Publish(new OpenWindowMessage(typeof(MainWindow)));
                 }
 
-                if (ImGui.MenuItem("反馈问题"))
+                if (ImGui.MenuItem("国服版说明"))
                 {
-                    "https://github.com/Critical-Impact/AllaganMarket".OpenBrowser();
+                    "https://github.com/Evan-Fantasque/AllaganMarket/tree/cn/api15".OpenBrowser();
                 }
 
                 if (ImGui.MenuItem("启用详细日志", "", this.pluginLog.MinimumLogLevel == LogEventLevel.Verbose))

@@ -14,8 +14,12 @@ internal static class MarketSnapshot
         }
 
         // The sell list is more current than the summary after a listing is added or removed.
-        return listed.HasValue && occupied != 0
-            ? listed.Value == occupied
-            : System.Numerics.BitOperations.PopCount(occupied) == expected && (!listed.HasValue || listed.Value == occupied);
+        if (listed.HasValue && listed.Value != occupied)
+        {
+            return false;
+        }
+
+        // Never infer that everything sold from an empty, still loading list.
+        return (listed.HasValue && occupied != 0) || System.Numerics.BitOperations.PopCount(occupied) == expected;
     }
 }
