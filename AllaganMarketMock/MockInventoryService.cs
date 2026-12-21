@@ -20,8 +20,6 @@ public class MockInventoryService : IInventoryService
         return Task.CompletedTask;
     }
 
-    public event IInventoryService.RetainerInventoryLoadedDelegate? OnRetainerInventoryLoaded;
-
     public unsafe InventoryContainer* GetInventoryContainer(InventoryType inventoryType)
     {
         return null;
@@ -65,7 +63,7 @@ public class MockInventoryService : IInventoryService
         return null;
     }
 
-    public bool HasSeenInventory(uint inventoryType)
+    public bool IsMarketReady(ulong retainerId)
     {
         return false;
     }

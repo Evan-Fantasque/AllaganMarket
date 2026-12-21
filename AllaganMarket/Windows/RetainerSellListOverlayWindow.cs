@@ -188,7 +188,7 @@ public class RetainerSellListOverlayWindow : OverlayWindow
         {
             ImGui.PushTextWrapPos();
             ImGui.Text(
-                "The plugin has been reloaded since entering a retainer, please back out and load back into the retainer.");
+                "正在等待雇员出售列表和价格同步。若长时间未更新，请返回雇员列表并重新选择雇员。");
             ImGui.PopTextWrapPos();
             return;
         }

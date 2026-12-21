@@ -44,12 +44,22 @@ public class AtkOrderService : IAtkOrderService
         var atkIndex = 15;
         for (var i = 0; i < 20; i++)
         {
-            if (atkValues[atkIndex].Type == 0)
+            if (atkIndex >= retainerSellList->AtkValuesCount)
             {
-                continue;
+                return null;
             }
 
-            currentOrder.TryAdd(atkValues[atkIndex].Int, i);
+            if (atkValues[atkIndex].Type == 0)
+            {
+                break;
+            }
+
+            var slot = atkValues[atkIndex].Int;
+            if (slot < 0 || slot >= MarketSnapshot.Capacity || !currentOrder.TryAdd(slot, i))
+            {
+                break;
+            }
+
             atkIndex += 13;
         }
 

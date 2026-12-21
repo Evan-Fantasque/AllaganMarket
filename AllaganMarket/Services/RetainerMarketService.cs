@@ -34,11 +34,12 @@ public class RetainerMarketService(
     IAddonLifecycle addonLifecycle,
     IRetainerService retainerService,
     IFramework framework,
-    MarketPriceUpdaterService marketPriceUpdaterService,
+    IGameGui gameGui,
     IAtkOrderService atkOrderService) : IRetainerMarketService
 {
     private ulong retainerId;
     private bool initialLoadingDone;
+    private long nextCheck;
 
     private Hook<AgentInterface.Delegates.ReceiveEvent>? onReceiveEventHook;
     public delegate void ItemEventDelegate(RetainerMarketListEvent listEvent);
@@ -89,8 +90,6 @@ public class RetainerMarketService(
 
     public IFramework Framework { get; } = framework;
 
-    public MarketPriceUpdaterService MarketPriceUpdaterService { get; } = marketPriceUpdaterService;
-
     public IAtkOrderService AtkOrderService { get; } = atkOrderService;
 
     public bool InBadState { get; private set; }
@@ -110,8 +109,6 @@ public class RetainerMarketService(
     {
         this.GameInteropProvider.InitializeFromAttributes(this);
         this.AddonLifecycle.RegisterListener(AddonEvent.PostRefresh, "RetainerSellList", this.PostRefreshList);
-        this.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, "RetainerSellList", this.RetainerSellWindowOpened);
-        this.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, "SelectString", this.RetainerWindowOpened);
         this.AddonLifecycle.RegisterListener(AddonEvent.PreReceiveEvent, "RetainerSell", this.RetainerSellReceiveEvent);
         this.onReceiveEventHook ??= this.GameInteropProvider.HookFromAddress<AgentInterface.Delegates.ReceiveEvent>(AgentModule.Instance()->GetAgentByInternalId(AgentId.Retainer)->VirtualTable->ReceiveEvent, this.RetainerItemCommandDetour);
         this.onReceiveEventHook?.Enable();
@@ -122,9 +119,7 @@ public class RetainerMarketService(
     public Task StopAsync(CancellationToken cancellationToken)
     {
         this.Framework.Update -= this.FrameworkOnUpdate;
-        this.AddonLifecycle.UnregisterListener(AddonEvent.PostSetup, "SelectString", this.RetainerWindowOpened);
         this.AddonLifecycle.UnregisterListener(AddonEvent.PostRefresh, "RetainerSellList", this.PostRefreshList);
-        this.AddonLifecycle.UnregisterListener(AddonEvent.PostSetup, "RetainerSellList", this.RetainerSellWindowOpened);
         this.AddonLifecycle.UnregisterListener(
             AddonEvent.PreReceiveEvent,
             "RetainerSell",
@@ -155,7 +150,7 @@ public class RetainerMarketService(
         {
             this.PluginLog.Verbose("Item added to market.");
             var currentOrder = this.AtkOrderService.GetCurrentOrder();
-            if (!this.InventoryService.HasSeenInventory((uint)InventoryType.RetainerMarket))
+            if (!this.HasCurrentSnapshot())
             {
                 this.PluginLog.Verbose("RetainerMarket has not been seen.");
                 this.InBadState = true;
@@ -170,7 +165,16 @@ public class RetainerMarketService(
 
 
             var selectedItemContainer = this.InventoryService.GetInventoryContainer(InventoryType.BlockedItems);
+            if (selectedItemContainer == null || values == null || a4 == 0)
+            {
+                return this.onReceiveEventHook!.Original(thisPtr, returnValue, values, a4, eventKind);
+            }
+
             var selectedItem = selectedItemContainer->GetInventorySlot(0);
+            if (selectedItem == null)
+            {
+                return this.onReceiveEventHook!.Original(thisPtr, returnValue, values, a4, eventKind);
+            }
 
             var agentRetainer = (AgentRetainer*)thisPtr;
 
@@ -232,7 +236,7 @@ public class RetainerMarketService(
             // Store the original quantity of the stack in the inventory, then compare it with the new value once the retainer item command has finished to work out how much they put up
             var originalQuantity = selectedItem->Quantity;
 
-            if (hasEvent)
+            if (hasEvent && slot >= 0 && slot < MarketSnapshot.Capacity)
             {
                 this.MarketListEvent = new RetainerMarketListEvent(eventType, slot);
                 if (eventType != RetainerMarketListEventType.Removed)
@@ -266,8 +270,9 @@ public class RetainerMarketService(
 
     private unsafe void PostRefreshList(AddonEvent type, AddonArgs args)
     {
-        if (!this.InventoryService.HasSeenInventory((uint)InventoryType.RetainerMarket))
+        if (!this.HasCurrentSnapshot())
         {
+            this.MarketListEvent = null;
             this.InBadState = true;
             return;
         }
@@ -338,110 +343,127 @@ public class RetainerMarketService(
                     break;
             }
 
-            this.OnUpdated?.Invoke(this.MarketListEvent.EventType);
+            var completed = this.MarketListEvent.EventType;
+            this.MarketListEvent = null;
+            this.OnUpdated?.Invoke(completed);
         }
     }
 
-    private unsafe void LoadInitialItems(Dictionary<int, int>? currentOrder)
+    private bool HasCurrentSnapshot()
     {
-        var retainerPrices = this.MarketPriceUpdaterService.CachedPrices;
-        var retainerMarketItems = this.InventoryService.GetInventoryContainer(InventoryType.RetainerMarket);
+        return !this.InBadState && this.retainerId != 0 && this.retainerId == this.RetainerService.RetainerId &&
+               this.InventoryService.IsMarketReady(this.retainerId);
+    }
 
-        var retainerMarketCopy = new InventoryItem[20];
-        for (var i = 0; i < retainerMarketItems->Size; i++)
+    private unsafe bool TryLoadItems(ulong id, Dictionary<int, int>? order)
+    {
+        if (!this.InventoryService.IsMarketReady(id))
         {
-            retainerMarketCopy[i] = retainerMarketItems->Items[i];
+            return false;
         }
 
-        retainerMarketCopy = [.. retainerMarketCopy];
-
-        var saleItems = new SaleItem?[20];
-
-        for (var index = 0; index < 20; index++)
+        var manager = InventoryManager.Instance();
+        var retainer = RetainerManager.Instance()->GetActiveRetainer();
+        var market = this.InventoryService.GetInventoryContainer(InventoryType.RetainerMarket);
+        if (manager == null || retainer == null || market == null || market->Items == null ||
+            !market->IsLoaded || market->Size != MarketSnapshot.Capacity)
         {
-            var item = retainerMarketCopy[index];
-            var retainerMarketItemPrice = retainerPrices[index];
+            return false;
+        }
+
+        uint occupied = 0, priced = 0, listed = 0;
+        var items = new SaleItem?[MarketSnapshot.Capacity];
+        for (short i = 0; i < items.Length; i++)
+        {
+            if (order != null && order.ContainsKey(i))
+            {
+                listed |= 1u << i;
+            }
+
+            var item = market->Items[i];
             if (item.ItemId == 0)
             {
-                saleItems[index] = null;
+                continue;
             }
-            else
+
+            occupied |= 1u << i;
+            var price = manager->GetRetainerMarketPrice(i);
+            if (item.Quantity <= 0 || item.Slot != i)
             {
-                var saleItem = new SaleItem(
-                    item,
-                    retainerMarketItemPrice,
-                    this.RetainerService.RetainerId,
-                    this.RetainerService.RetainerWorldId,
-                    currentOrder == null ? 1000 : currentOrder.TryGetValue(item.Slot, out var menuIndex) ? (uint)menuIndex : 999);
-                saleItems[index] = saleItem;
+                return false;
             }
-        }
 
-        this.SaleItems = saleItems;
-    }
-
-    private void RetainerWindowOpened(AddonEvent type, AddonArgs args)
-    {
-        if (this.RetainerService.RetainerId != 0 && this.retainerId == 0 &&
-            this.InventoryService.HasSeenInventory((uint)InventoryType.RetainerMarket))
-        {
-            this.initialLoadingDone = false;
-            this.InBadState = false;
-            this.retainerId = this.RetainerService.RetainerId;
-            this.PluginLog.Verbose("Retainer window opened. Loading initial items");
-            this.LoadInitialItems(null);
-            this.OnOpened?.Invoke();
-            this.OnUpdated?.Invoke(RetainerMarketListEventType.Initial);
-        }
-        else
-        {
-            if (this.InventoryService.HasSeenInventory((uint)InventoryType.RetainerMarket))
+            if (price > 0)
             {
-                this.OnUpdated?.Invoke(RetainerMarketListEventType.Updated);
+                priced |= 1u << i;
             }
-            else
-            {
-                this.InBadState = true;
-            }
+
+            var position = order == null ? 1000u : order.TryGetValue(i, out var index) ? (uint)index : 999u;
+            items[i] = new SaleItem(item, price, id, this.RetainerService.RetainerWorldId, position);
         }
-    }
 
-    private void RetainerSellWindowOpened(AddonEvent type, AddonArgs args)
-    {
-        var currentOrder = this.AtkOrderService.GetCurrentOrder();
-
-        if (this.RetainerService.RetainerId != 0 && !this.initialLoadingDone && this.InventoryService.HasSeenInventory((uint)InventoryType.RetainerMarket) && currentOrder != null)
+        if (!MarketSnapshot.IsComplete(id, retainer->RetainerId, retainer->MarketItemCount,
+                occupied, priced, order == null ? null : listed))
         {
-            this.PluginLog.Verbose($"Current order has {currentOrder.Count} items");
-            foreach (var item in currentOrder)
-            {
-                this.PluginLog.Verbose($"Item {item.Key}: {item.Value}");
-            }
+            return false;
+        }
 
-            this.InBadState = false;
-            this.retainerId = this.RetainerService.RetainerId;
-            this.PluginLog.Verbose("Retainer sell list opened. Loading items");
-            this.LoadInitialItems(currentOrder);
-            this.initialLoadingDone = true;
-            this.OnOpened?.Invoke();
-            this.OnUpdated?.Invoke(RetainerMarketListEventType.Initial);
-        }
-        else
-        {
-            this.PluginLog.Verbose("Retainer sell list opened, could not find order.");
-        }
+        this.SaleItems = items;
+        return true;
     }
 
     private void FrameworkOnUpdate(IFramework framework)
     {
-        if (this.RetainerService.RetainerId == 0 && this.retainerId != 0 &&
-            this.InventoryService.HasSeenInventory((uint)InventoryType.RetainerMarket))
+        var id = this.RetainerService.RetainerId;
+        if (this.retainerId != id)
         {
-            this.InBadState = false;
-            this.retainerId = 0;
-            this.SaleItems = new SaleItem?[20];
-            this.OnClosed?.Invoke();
-            this.OnUpdated?.Invoke(RetainerMarketListEventType.Initial);
+            var wasOpen = this.retainerId != 0;
+            this.retainerId = id;
+            this.initialLoadingDone = false;
+            this.InBadState = id != 0;
+            this.MarketListEvent = null;
+            this.ActiveSlots.Clear();
+            this.SaleItems = new SaleItem?[MarketSnapshot.Capacity];
+            this.nextCheck = 0;
+            if (wasOpen)
+            {
+                // Publishing an empty inventory here would falsely reconcile the next retainer.
+                this.OnClosed?.Invoke();
+            }
         }
+
+        if (id == 0 || Environment.TickCount64 < this.nextCheck)
+        {
+            return;
+        }
+
+        this.nextCheck = Environment.TickCount64 + 100;
+        var sellList = gameGui.GetAddonByName("RetainerSellList");
+        var selling = sellList != IntPtr.Zero && sellList.IsVisible;
+        if (!selling)
+        {
+            this.initialLoadingDone = false;
+            var menu = gameGui.GetAddonByName("SelectString");
+            if (!this.InBadState || menu == IntPtr.Zero || !menu.IsVisible)
+            {
+                return;
+            }
+        }
+        else if (this.initialLoadingDone && !this.InBadState)
+        {
+            return;
+        }
+
+        var order = selling ? this.AtkOrderService.GetCurrentOrder() : null;
+        if ((selling && order == null) || !this.TryLoadItems(id, order))
+        {
+            this.InBadState = true;
+            return;
+        }
+
+        this.InBadState = false;
+        this.initialLoadingDone = selling;
+        this.OnOpened?.Invoke();
+        this.OnUpdated?.Invoke(RetainerMarketListEventType.Initial);
     }
 }

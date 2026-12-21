@@ -6,10 +6,6 @@ namespace AllaganMarket.Services.Interfaces;
 
 public unsafe interface IInventoryService : IHostedService
 {
-    public delegate void RetainerInventoryLoadedDelegate();
-
-    public event RetainerInventoryLoadedDelegate OnRetainerInventoryLoaded;
-
     public InventoryContainer* GetInventoryContainer(InventoryType inventoryType);
 
     public InventoryItem* GetInventorySlot(InventoryType inventoryType, int index);
@@ -29,5 +25,5 @@ public unsafe interface IInventoryService : IHostedService
 
     short? GetNextFreeSlot(InventoryType inventoryType);
 
-    bool HasSeenInventory(uint inventoryType);
+    bool IsMarketReady(ulong retainerId);
 }

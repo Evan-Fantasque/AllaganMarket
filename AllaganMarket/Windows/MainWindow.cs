@@ -810,7 +810,7 @@ public class MainWindow : ExtendedWindow
                 {
                     ImGui.PushTextWrapPos();
                     ImGui.Text(
-                        "It looks like you opened your retainer before this plugin loaded. Please go back to the retainer list and reopen the retainer. The only time this happens is when the plugin is updated or you have just installed the plugin.");
+                        "正在等待雇员出售列表和价格同步。若长时间未更新，请返回雇员列表并重新选择雇员。");
                     ImGui.PopTextWrapPos();
                 }
 
