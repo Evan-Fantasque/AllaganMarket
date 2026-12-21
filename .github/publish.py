@@ -41,13 +41,18 @@ def publish(dist, feed):
     manifest = feed / "pluginmaster.json"
     build = plugin["AssemblyVersion"]
     current = version(build)
-    if manifest.exists():
-        previous, = json.loads(manifest.read_text(encoding="utf8"))
-        if previous["InternalName"] != PLUGIN:
-            raise ValueError("Unexpected feed contents")
-        if version(previous["AssemblyVersion"]) >= current:
+    entries = json.loads(manifest.read_text(encoding="utf8")) if manifest.exists() else []
+    names = [item["InternalName"] for item in entries]
+    if len(set(names)) != len(names):
+        raise ValueError("Duplicate plugin identities")
+    if PLUGIN in names:
+        index = names.index(PLUGIN)
+        if version(entries[index]["AssemblyVersion"]) >= current:
             print("Version already published or newer. No changes.")
             return
+        entries[index] = plugin
+    else:
+        entries.append(plugin)
 
     folder = feed / PLUGIN / build
     folder.mkdir(parents=True, exist_ok=False)
@@ -63,7 +68,7 @@ def publish(dist, feed):
     plugin.update(DownloadLinkInstall=url, DownloadLinkUpdate=url, DownloadLinkTesting=url,
                   IconUrl=base + "/icon.png", DownloadCount=0, LastUpdate=int(time.time()),
                   IsHide=False, IsTestingExclusive=False)
-    manifest.write_text(json.dumps([plugin], ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+    manifest.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
     print(f"Prepared {PLUGIN} {build}")
 
 
