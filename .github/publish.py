@@ -24,17 +24,20 @@ def publish(dist, feed):
     if plugin["InternalName"] != PLUGIN or plugin["DalamudApiLevel"] != 15:
         raise ValueError("Wrong identity or API level")
     with ZipFile(source) as archive:
-        files = archive.namelist()
-        if archive.testzip() or len(files) != len(set(files)):
+        # DalamudPackager on Windows writes backslashes. ZipFile only normalizes
+        # those on Windows, while the publish runner uses Linux.
+        entries = {i.orig_filename.replace("\\", "/"): i for i in archive.infolist()}
+        files = list(entries)
+        if archive.testzip() or len(files) != len(archive.infolist()):
             raise ValueError("Invalid package")
         if json.loads(archive.read(f"{PLUGIN}.json")) != plugin:
             raise ValueError("Manifest mismatch")
         if not {f"{PLUGIN}.dll", "LICENSE.md", "Images/logo_small.png"} <= set(files):
-            raise ValueError("Missing required files")
+            raise ValueError(f"Missing required files in {files}")
         if any(name.endswith((".zip", ".csv", "AllaganMarket.dll", "AllaganMarket.json"))
                or name.startswith(("/", "\\")) or ".." in Path(name).parts for name in files):
             raise ValueError("Stale package, data file or unsafe path")
-        icon = archive.read("Images/logo_small.png")
+        icon = archive.read(entries["Images/logo_small.png"])
     manifest = feed / "pluginmaster.json"
     build = plugin["AssemblyVersion"]
     current = version(build)

@@ -138,14 +138,14 @@ public class ConfigurationLoaderService(
     private void SaveCsvs(string path)
     {
         var loadedConfiguration = this.GetConfiguration();
-        csvLoaderService.ToCsv(
-            loadedConfiguration.SaleItems.SelectMany(c => c.Value).ToList(),
-            Path.Combine(path, "SaleItems.csv"));
-        csvLoaderService.ToCsv(
-            loadedConfiguration.Sales.SelectMany(c => c.Value).ToList(),
-            Path.Combine(path, "SoldItems.csv"));
-        csvLoaderService.ToCsv(
-            loadedConfiguration.MarketPriceCache.SelectMany(c => c.Value.Select(d => d.Value)).ToList(),
-            Path.Combine(path, "MarketPriceCache.csv"));
+        var items = loadedConfiguration.SaleItems.SelectMany(c => c.Value).ToList();
+        var sales = loadedConfiguration.Sales.SelectMany(c => c.Value).ToList();
+        var prices = loadedConfiguration.MarketPriceCache.SelectMany(c => c.Value.Values).ToList();
+        if (!csvLoaderService.ToCsv(items, Path.Combine(path, "SaleItems.csv")) ||
+            !csvLoaderService.ToCsv(sales, Path.Combine(path, "SoldItems.csv")) ||
+            !csvLoaderService.ToCsv(prices, Path.Combine(path, "MarketPriceCache.csv")))
+        {
+            throw new IOException("市场记录写入暂存目录失败，已保留原文件。");
+        }
     }
 }
