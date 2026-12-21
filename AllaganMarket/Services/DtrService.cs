@@ -28,7 +28,7 @@ public class DtrService(
 {
     private readonly MediatorService mediatorService = mediatorService;
     private readonly UndercutService undercutService = undercutService;
-    private readonly string barTitle = "Allagan Market(Undercuts)";
+    private readonly string barTitle = "Allagan Market CN（压价）";
     private IDtrBarEntry? dtrBarEntry;
 
     /// <inheritdoc/>

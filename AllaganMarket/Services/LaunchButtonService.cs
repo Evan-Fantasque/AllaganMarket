@@ -63,6 +63,8 @@ public class LaunchButtonService : DisposableMediatorSubscriberBase, IHostedServ
 
     public Task StopAsync(CancellationToken cancellationToken)
     {
+        this.pluginInterfaceService.UiBuilder.Draw -= this.CreateEntry;
+        this.RemoveEntry();
         return Task.CompletedTask;
     }
 
@@ -81,7 +83,7 @@ public class LaunchButtonService : DisposableMediatorSubscriberBase, IHostedServ
 
         try
         {
-            this.entry = this.titleScreenMenu.AddEntry("Allagan Market", this.textureProvider.GetFromFile(this.fileName), this.OnTriggered);
+            this.entry = this.titleScreenMenu.AddEntry("Allagan Market 国服版", this.textureProvider.GetFromFile(this.fileName), this.OnTriggered);
 
             this.pluginInterfaceService.UiBuilder.Draw -= this.CreateEntry;
         }

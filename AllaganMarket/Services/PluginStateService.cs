@@ -21,6 +21,7 @@ public class PluginStateService(IClientState clientState) : IHostedService
     public Task StopAsync(CancellationToken cancellationToken)
     {
         clientState.Login -= this.ClientStateOnLogin;
+        clientState.Logout -= this.ClientStateOnLogout;
         return Task.CompletedTask;
     }
 

@@ -25,7 +25,12 @@ public class ConfigurationLoaderService(
     IPluginLog pluginLog,
     ExcelSheet<Item> itemSheet) : IHostedService
 {
+    private readonly MarketFiles files = new(
+        pluginInterface.GetPluginConfigDirectory(),
+        () => pluginInterface.InstalledPlugins.Any(p =>
+            p.IsLoaded && string.Equals(p.InternalName, "AllaganMarket", StringComparison.OrdinalIgnoreCase)));
     private Configuration? configuration;
+    private bool blocked;
 
     /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken)
@@ -37,18 +42,9 @@ public class ConfigurationLoaderService(
     {
         if (this.configuration == null)
         {
-            try
-            {
-                this.configuration = pluginInterface.GetPluginConfig() as Configuration ??
-                                     new Configuration();
-            }
-            catch (Exception e)
-            {
-                pluginLog.Error(e, "Failed to load configuration");
-                this.configuration = new Configuration();
-            }
-
-            this.LoadCsvs(this.configuration);
+            var loaded = SharedSettings.Load(this.files.Settings);
+            this.LoadCsvs(loaded);
+            this.configuration = loaded;
         }
 
         return this.configuration;
@@ -56,9 +52,25 @@ public class ConfigurationLoaderService(
 
     public void Save()
     {
-        this.GetConfiguration().IsDirty = false;
-        pluginInterface.SavePluginConfig(this.GetConfiguration());
-        this.SaveCsvs();
+        if (this.blocked || this.configuration == null)
+        {
+            return;
+        }
+
+        try
+        {
+            this.configuration.IsDirty = false;
+            this.files.Commit(path =>
+            {
+                SharedSettings.Write(this.configuration, Path.Combine(path, "AllaganMarket.json"));
+                this.SaveCsvs(path);
+            });
+        }
+        catch (Exception ex)
+        {
+            this.blocked = true;
+            pluginLog.Error(ex, "已暂停写入共享文件。请确认原版已关闭并重新加载国服版。");
+        }
     }
 
     /// <inheritdoc/>
@@ -74,12 +86,12 @@ public class ConfigurationLoaderService(
         try
         {
             var saleItems = csvLoaderService.LoadCsv<SaleItem>(
-                Path.Combine(pluginInterface.GetPluginConfigDirectory(), "SaleItems.csv"),
+                this.files.SaleItems,
                 out var failedLines);
             configuration.SaleItems = saleItems.GroupBy(c => c.RetainerId).ToDictionary(c => c.Key, c => c.ToArray().FillList(c.Key));
-            foreach (var failedLine in failedLines)
+            if (failedLines.Any())
             {
-                pluginLog.Error($"Failed to parse line {failedLine}");
+                throw new InvalidDataException("SaleItems.csv 包含无法解析的数据，已停止加载。");
             }
         }
         catch (FileNotFoundException)
@@ -88,12 +100,16 @@ public class ConfigurationLoaderService(
 
         try
         {
-            configuration.Sales = csvLoaderService
+            var sold = csvLoaderService
                                       .LoadCsv<SoldItem>(
-                                          Path.Combine(
-                                              pluginInterface.GetPluginConfigDirectory(),
-                                              "SoldItems.csv"),
-                                          out _).GroupBy(c => c.RetainerId).ToDictionary(c => c.Key, c => c.ToList());
+                                          this.files.SoldItems,
+                                          out var failedSales).ToList();
+            if (failedSales.Any())
+            {
+                throw new InvalidDataException("SoldItems.csv 包含无法解析的数据，已停止加载。");
+            }
+
+            configuration.Sales = sold.GroupBy(c => c.RetainerId).ToDictionary(c => c.Key, c => c.ToList());
         }
         catch (FileNotFoundException)
         {
@@ -103,10 +119,12 @@ public class ConfigurationLoaderService(
         {
             var marketPriceCaches = csvLoaderService
                 .LoadCsv<MarketPriceCache>(
-                    Path.Combine(
-                        pluginInterface.GetPluginConfigDirectory(),
-                        "MarketPriceCache.csv"),
-                    out _);
+                    this.files.Prices,
+                    out var failedPrices);
+            if (failedPrices.Any())
+            {
+                throw new InvalidDataException("MarketPriceCache.csv 包含无法解析的数据，已停止加载。");
+            }
 
             marketPriceCaches = marketPriceCaches.Where(c => !c.IsHq || (c.IsHq && (itemSheet.GetRowOrDefault(c.ItemId)?.CanBeHq ?? false))).ToList();
 
@@ -117,17 +135,17 @@ public class ConfigurationLoaderService(
         }
     }
 
-    private void SaveCsvs()
+    private void SaveCsvs(string path)
     {
         var loadedConfiguration = this.GetConfiguration();
         csvLoaderService.ToCsv(
             loadedConfiguration.SaleItems.SelectMany(c => c.Value).ToList(),
-            Path.Combine(pluginInterface.GetPluginConfigDirectory(), "SaleItems.csv"));
+            Path.Combine(path, "SaleItems.csv"));
         csvLoaderService.ToCsv(
             loadedConfiguration.Sales.SelectMany(c => c.Value).ToList(),
-            Path.Combine(pluginInterface.GetPluginConfigDirectory(), "SoldItems.csv"));
+            Path.Combine(path, "SoldItems.csv"));
         csvLoaderService.ToCsv(
             loadedConfiguration.MarketPriceCache.SelectMany(c => c.Value.Select(d => d.Value)).ToList(),
-            Path.Combine(pluginInterface.GetPluginConfigDirectory(), "MarketPriceCache.csv"));
+            Path.Combine(path, "MarketPriceCache.csv"));
     }
 }

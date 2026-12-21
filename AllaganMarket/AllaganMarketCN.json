@@ -2,7 +2,7 @@
     "Author": "Critical_Impact (original), Evan-Fantasque (CN)",
     "Name": "Allagan Market 国服版",
     "Punchline": "追踪雇员在售物品、销售记录与压价情况。",
-    "Description": "国服 API 15 社区适配版。召唤雇员后读取出售列表，汇总多角色的在售物品、成交记录和价格变化。请勿与原版同时加载。",
+    "Description": "国服 API 15 社区适配版。召唤雇员后读取出售列表，汇总多角色的在售物品、成交记录和价格变化。与原版共用设置及历史记录。请先停用原版和旧开发版，再启用本版。",
     "ApplicableVersion": "any",
     "AcceptsFeedback": false,
     "Tags": [

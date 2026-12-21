@@ -23,6 +23,7 @@ public class CommandService : IHostedService
     private readonly MediatorService mediatorService;
 
     private readonly List<CommandRegistration> commands;
+    private readonly Dictionary<string, CommandInfo> owned = new();
 
     public CommandService(ICommandManager commandManager, MediatorService mediatorService)
     {
@@ -53,10 +54,14 @@ public class CommandService : IHostedService
     {
         foreach (var cmd in this.commands)
         {
-            this.commandManager.AddHandler(cmd.Name, new CommandInfo((_, args) => cmd.Action(args))
+            var handler = new CommandInfo((_, args) => cmd.Action(args))
             {
                 HelpMessage = cmd.HelpMessage,
-            });
+            };
+            if (this.commandManager.AddHandler(cmd.Name, handler))
+            {
+                this.owned.Add(cmd.Name, handler);
+            }
         }
 
         return Task.CompletedTask;
@@ -64,10 +69,15 @@ public class CommandService : IHostedService
 
     public Task StopAsync(CancellationToken cancellationToken)
     {
-        foreach (var cmd in this.commands)
+        foreach (var (name, handler) in this.owned)
         {
-            this.commandManager.RemoveHandler(cmd.Name);
+            if (this.commandManager.Commands.TryGetValue(name, out var current) && ReferenceEquals(current, handler))
+            {
+                this.commandManager.RemoveHandler(name);
+            }
         }
+
+        this.owned.Clear();
 
         return Task.CompletedTask;
     }

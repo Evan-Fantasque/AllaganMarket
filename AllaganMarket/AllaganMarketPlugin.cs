@@ -50,13 +50,17 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AllaganMarket;
 
-public class AllaganMarketPlugin : HostedPlugin
+public class AllaganMarketPlugin : HostedPlugin, IAsyncDalamudPlugin
 {
+    private readonly IDalamudPluginInterface plugin;
+    private readonly Lazy<Task> stopOnce;
+
     public AllaganMarketPlugin(
         IDalamudPluginInterface pluginInterface)
-        : base(
-            pluginInterface)
+        : base(pluginInterface)
     {
+        this.plugin = pluginInterface;
+        this.stopOnce = new Lazy<Task>(() => this.DisposeAsync().AsTask());
     }
 
     private List<Type> HostedServices { get; } = new()
@@ -83,6 +87,51 @@ public class AllaganMarketPlugin : HostedPlugin
         typeof(HighlightingService),
         typeof(RetainerService),
     };
+
+    async Task IAsyncDalamudPlugin.LoadAsync(CancellationToken cancellationToken)
+    {
+        if (this.OriginalLoaded())
+        {
+            throw new InvalidOperationException("请先停用原版 Allagan Market，再启用国服版。");
+        }
+
+        await this.LoadAsync(cancellationToken);
+        this.plugin.ActivePluginsChanged += this.PluginsChanged;
+
+        // Cover concurrent startup, including changes before the subscription.
+        if (this.OriginalLoaded())
+        {
+            await this.ShutDown();
+            throw new InvalidOperationException("检测到原版 Allagan Market 同时加载，国服版已停止。");
+        }
+    }
+
+    ValueTask IAsyncDisposable.DisposeAsync() => new(this.ShutDown());
+
+    private bool OriginalLoaded() => this.plugin.InstalledPlugins.Any(
+        p => p.IsLoaded && string.Equals(p.InternalName, "AllaganMarket", StringComparison.OrdinalIgnoreCase));
+
+    private Task ShutDown()
+    {
+        this.plugin.ActivePluginsChanged -= this.PluginsChanged;
+        return this.stopOnce.Value;
+    }
+
+    private async void PluginsChanged(IActivePluginsChangedEventArgs args)
+    {
+        try
+        {
+            if (this.OriginalLoaded())
+            {
+                this.plugin.GetService<IPluginLog>()?.Warning("检测到原版 Allagan Market，正在停止国服版服务。请停用其中一个版本。");
+                await this.ShutDown();
+            }
+        }
+        catch (Exception ex)
+        {
+            this.plugin.GetService<IPluginLog>()?.Error(ex, "国服版未能正常停止，请手动停用。");
+        }
+    }
 
     public List<Type> GetHostedServices()
     {
