@@ -11,7 +11,8 @@ permissions:
   contents: read
 
 env:
-  INTERNAL_NAME: AllaganMarket
+  PROJECT: AllaganMarket
+  INTERNAL_NAME: AllaganMarketCN
   CONFIGURATION: Release
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
@@ -33,13 +34,49 @@ jobs:
           Invoke-WebRequest -Uri https://raw.githubusercontent.com/goatcorp/dalamud-distrib/def51a4c46309bc091803ca4b83df5154387699c/latest.zip -OutFile latest.zip
           Expand-Archive -Force latest.zip "$env:AppData\XIVLauncher\addon\Hooks\dev\"
       - name: Restore
-        run: dotnet restore ${{ env.INTERNAL_NAME }}
+        run: dotnet restore ${{ env.PROJECT }}
       - name: Build
-        run: dotnet build -c ${{ env.CONFIGURATION }} --no-restore ${{ env.INTERNAL_NAME }}
+        run: dotnet build -c ${{ env.CONFIGURATION }} --no-restore ${{ env.PROJECT }}
+      - name: Check shared files and plugin entry point
+        run: |
+          $env:DALAMUD_HOME = "$env:AppData\XIVLauncher\addon\Hooks\dev"
+          dotnet run --project tests/Compatibility -c Release -- AllaganMarket/bin/Release
       - name: Push artifacts
         uses: actions/upload-artifact@v4
         with:
           name: AllaganMarket-CN-api15
           if-no-files-found: error
           path: |
-            ${{ env.INTERNAL_NAME }}\bin\Release\${{ env.INTERNAL_NAME }}
+            ${{ env.PROJECT }}\bin\Release\${{ env.INTERNAL_NAME }}
+
+  publish:
+    needs: build
+    if: github.repository == 'Evan-Fantasque/AllaganMarket' && github.ref == 'refs/heads/cn/api15'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: cn-plugin-feed
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: AllaganMarket-CN-api15
+          path: dist
+      - uses: actions/checkout@v4
+        with:
+          ref: plugin-repo
+          path: feed
+      - name: Validate and publish a new version
+        run: |
+          python3 .github/publish.py dist feed
+          cd feed
+          git add -- AllaganMarketCN pluginmaster.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish AllaganMarketCN from ${GITHUB_SHA::8}"
+          git push origin HEAD:plugin-repo

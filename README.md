@@ -1,13 +1,28 @@
 # Allagan Market 国服适配版
 
-**1.4.0.3 · API 15 · 简体中文测试版**。基于 [Critical-Impact/AllaganMarket](https://github.com/Critical-Impact/AllaganMarket/tree/ae150f9366e3c42173362c566f7817c8de56fbd7) 的 1.4.0.2，由 Evan-Fantasque 的社区分支维护。目标客户端为国服 `2026.11.25.0000.0000`，本地构建使用国服 Dalamud 15.0.4.3。尚需在游戏中验证，勿同时加载两个版本。
+**1.4.0.4 · API 15 · 简体中文测试版**。基于 [Critical-Impact/AllaganMarket](https://github.com/Critical-Impact/AllaganMarket/tree/ae150f9366e3c42173362c566f7817c8de56fbd7) 的 1.4.0.2，适配国服卫月 15.0.4.3。游戏内同步仍需实测。
 
-## 试用与回退
+## 卫月安装
 
-1. 先退出雇员对话并停用原版。备份卫月配置目录下的 `pluginConfigs/AllaganMarket` 文件夹和同名 JSON（如有）。国服版沿用原版内部名称和存储格式，试用时可能写入同一份历史记录。
-2. 在 [Actions 构建记录](https://github.com/Evan-Fantasque/AllaganMarket/actions/workflows/build.yml?query=branch%3Acn%2Fapi15) 选择本分支最近通过的运行，下载 `AllaganMarket-CN-api15`。解压构建产物，再把其中的 `latest.zip` 完整解压到独立文件夹。若拿到的是插件包，直接解压到能看到 `AllaganMarket.dll` 和依赖文件即可。
-3. 在卫月设置的开发插件位置添加解压后的 `AllaganMarket.dll`，在开发插件列表中启用。输入 `/amarket` 打开主界面，输入 `/amconfig` 打开设置。
-4. 回退时停用国服版，移除开发插件路径，再启用原版。需要恢复记录时先保留试用期间的新数据，在两版均停用时恢复备份。
+1. 退出雇员对话，先停用原版 Allagan Market 及旧的开发版。保留配置和数据。
+2. 在卫月设置的「实验性」页面，向自定义插件仓库添加以下地址，点击加号并保存。
+
+```text
+https://raw.githubusercontent.com/Evan-Fantasque/AllaganMarket/plugin-repo/pluginmaster.json
+```
+
+3. 在插件安装器刷新列表，搜索 **Allagan Market 国服版**，认准内部名 `AllaganMarketCN`。安装后用 `/amarket` 打开主窗口，`/amconfig` 打开设置。
+4. 切回原版时先停用国服版。不要在卸载原版时清除共享数据。
+
+## 共享数据与切换
+
+国服版使用独立的安装标识，与原版共用 `pluginConfigs/AllaganMarket.json` 和 `pluginConfigs/AllaganMarket/` 下的 `SaleItems.csv`、`SoldItems.csv`、`MarketPriceCache.csv`，无需复制或改名。每次运行第一次写入有变化的文件前，现有文件都会备份到 `pluginConfigs/AllaganMarketCN/backup/` 下的独立目录。回退数据时先停用两版，将备份的 JSON 放回 `pluginConfigs`，CSV 放回 `pluginConfigs/AllaganMarket`。
+
+若原版已运行，国服版拒绝启动。若原版后启动，国服版检测到后停止自身服务，卫月开关可能仍显示开启。两版不能同时使用。若外部文件发生变化，国服版暂停保存，防止覆盖数据。切换前务必先关闭当前版本，避免丢失未保存的更改。
+
+## 发布方式
+
+推送到 `cn/api15` 后，GitHub Actions 会测试、编译并校验包内容。只有版本号递增才会更新 [插件源](https://github.com/Evan-Fantasque/AllaganMarket/tree/plugin-repo) 的清单、下载包、校验和与源码链接。旧版本的包保持原样。
 
 ## 游戏内验证
 
